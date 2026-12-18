@@ -12,7 +12,7 @@ class SplashGate extends StatefulWidget {
     super.key,
     required this.child,
     this.enabled = true,
-    this.fadeDuration = Duration.zero,
+    this.fadeDuration = const Duration(milliseconds: 300),
   });
 
   final Widget child;
@@ -21,7 +21,8 @@ class SplashGate extends StatefulWidget {
   /// golden tests use.
   final bool enabled;
 
-  /// How long the splash takes to fade into the app.
+  /// How long the film takes to cross-fade into the app once it ends. The app
+  /// is already underneath, so nothing but the film's last frame moves.
   final Duration fadeDuration;
 
   @override
@@ -48,8 +49,8 @@ class _SplashGateState extends State<SplashGate>
     if (_dismissed) {
       return;
     }
-    // The film's last frame and the first app screen are the same colour, so
-    // the hand-off is a cut, not a fade: nothing of our own between them.
+    // The app is already underneath: the film's last frame cross-fades away
+    // over [fadeDuration] and leaves the app showing. Nothing fades in.
     if (widget.fadeDuration == Duration.zero) {
       setState(() => _dismissed = true);
       return;

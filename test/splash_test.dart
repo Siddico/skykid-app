@@ -29,6 +29,8 @@ void main() {
     // The test platform has no video player, so the splash hands over rather
     // than holding the app on a black screen.
     await tester.pump(const Duration(milliseconds: 400));
+    // The hand-off is a 300 ms cross-fade of the film's last frame.
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.byType(ThurayaSplash), findsNothing);
     expect(find.text('Simulator'), findsOneWidget);
