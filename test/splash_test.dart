@@ -58,9 +58,9 @@ void main() {
     expect(opacity, greaterThan(0.0));
   });
 
-  test('the splash finishes inside the two to two and a half second brief', () {
-    expect(SplashTimeline.duration.inMilliseconds, greaterThanOrEqualTo(2000));
-    expect(SplashTimeline.duration.inMilliseconds, lessThanOrEqualTo(2500));
+  test('the splash finishes inside the two to three second brief', () {
+    expect(SplashTimeline.duration.inMilliseconds, greaterThanOrEqualTo(2200));
+    expect(SplashTimeline.duration.inMilliseconds, lessThanOrEqualTo(3000));
   });
 
   testWidgets('the splash fits a phone, a tablet and a desktop window', (

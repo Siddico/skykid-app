@@ -75,12 +75,12 @@ void main() {
     );
 
     const Map<String, Duration> frames = <String, Duration>{
-      '01-stars': Duration(milliseconds: 260),
-      '02-tripod': Duration(milliseconds: 700),
-      '03-tube': Duration(milliseconds: 1100),
-      '04-name': Duration(milliseconds: 1450),
-      '05-arabic': Duration(milliseconds: 1800),
-      '06-settled': Duration(milliseconds: 2200),
+      '01-dust': Duration(milliseconds: 300),
+      '02-mount': Duration(milliseconds: 800),
+      '03-tube': Duration(milliseconds: 1250),
+      '04-stars': Duration(milliseconds: 1650),
+      '05-name': Duration(milliseconds: 2150),
+      '06-settled': Duration(milliseconds: 2950),
     };
     Duration elapsed = Duration.zero;
     for (final MapEntry<String, Duration> frame in frames.entries) {
@@ -107,7 +107,7 @@ void main() {
     );
 
     const int fps = 30;
-    const int totalFrames = 84; // 2.8s: the splash plus its fade out
+    const int totalFrames = 96; // 3.2s: the splash plus a little tail
     const Duration step = Duration(microseconds: 1000000 ~/ fps);
     for (int i = 0; i < totalFrames; i++) {
       await tester.pump(step);

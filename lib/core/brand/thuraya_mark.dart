@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,67 @@ abstract final class ThurayaMark {
         (91.5, 20.5, 1.4),
         (85.5, 25.0, 1.3),
       ];
+
+  /// Side of the badge grid: the mark inside its two rings, as in the chosen
+  /// logo. `assets/brand/thuraya_badge.svg` is the same drawing.
+  static const double badgeGrid = 128;
+
+  /// Centre of the badge.
+  static const Offset badgeCentre = Offset(64, 64);
+
+  /// How much the telescope shrinks so it sits inside the rings with air.
+  static const double badgeScale = 0.70;
+
+  /// The rings, and how heavy each one is on the badge grid.
+  static const double innerRingRadius = 50.0;
+  static const double innerRingWidth = 3.6;
+  static const double outerRingRadius = 62.0;
+  static const double outerRingWidth = 2.2;
+
+  /// A ring drawn by hand: a circle with a small, fixed wobble, so it reads as
+  /// inked rather than machine-drawn.
+  static Path handRing(
+    double radius, {
+    double wobble = 0.014,
+    double phase = 2.1,
+    int points = 180,
+  }) {
+    final Path path = Path();
+    for (int i = 0; i <= points; i++) {
+      final double a = 2 * math.pi * i / points;
+      final double r =
+          radius *
+          (1 +
+              wobble * math.sin(3 * a + phase) +
+              wobble * 0.55 * math.cos(5 * a - phase * 1.3));
+      final Offset point = badgeCentre + Offset(math.cos(a) * r, math.sin(a) * r);
+      if (i == 0) {
+        path.moveTo(point.dx, point.dy);
+      } else {
+        path.lineTo(point.dx, point.dy);
+      }
+    }
+    return path..close();
+  }
+
+  /// The two rings, inner first.
+  static Path get innerRing => handRing(innerRingRadius, wobble: 0.012, phase: 0.4);
+  static Path get outerRing => handRing(outerRingRadius);
+
+  /// Where a point of the plain mark lands on the badge grid.
+  static Offset toBadge(Offset point) =>
+      badgeCentre + (point - inkCenter) * badgeScale;
+
+  /// The matrix that puts mark-space geometry on the badge grid.
+  static Float64List get badgeTransform {
+    final Offset origin = toBadge(Offset.zero);
+    return Float64List.fromList(<double>[
+      badgeScale, 0, 0, 0, //
+      0, badgeScale, 0, 0, //
+      0, 0, 1, 0, //
+      origin.dx, origin.dy, 0, 1, //
+    ]);
+  }
 
   /// The tapered neck that carries the tube on the base.
   static Path get columnPath => Path()
