@@ -82,7 +82,7 @@ class SkyTabBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
 
-  static double _labelWidth(String label, bool selected) {
+  static double _labelWidth(String label, bool selected, TextScaler scaler) {
     final TextPainter painter = TextPainter(
       text: TextSpan(
         text: label,
@@ -94,13 +94,14 @@ class SkyTabBar extends StatelessWidget {
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
+      textScaler: scaler,
     )..layout();
     return painter.width;
   }
 
   /// Width of the longest word: a flex item cannot shrink past its
   /// `min-width: auto` in the site's nav.
-  static double _minWidth(String label, bool selected) {
+  static double _minWidth(String label, bool selected, TextScaler scaler) {
     double widest = 0;
     for (final String word in label.split(' ')) {
       final TextPainter painter = TextPainter(
@@ -114,6 +115,7 @@ class SkyTabBar extends StatelessWidget {
         ),
         maxLines: 1,
         textDirection: TextDirection.ltr,
+        textScaler: scaler,
       )..layout();
       if (painter.width > widest) {
         widest = painter.width;
@@ -124,7 +126,7 @@ class SkyTabBar extends StatelessWidget {
     return widest + 2 * SkyLayout.navPaddingH + 0.5;
   }
 
-  static int _lines(String label, double contentWidth) {
+  static int _lines(String label, double contentWidth, TextScaler scaler) {
     final TextPainter painter = TextPainter(
       text: TextSpan(
         text: label,
@@ -134,6 +136,7 @@ class SkyTabBar extends StatelessWidget {
         ),
       ),
       textDirection: TextDirection.ltr,
+      textScaler: scaler,
     )..layout(maxWidth: contentWidth);
     return painter.computeLineMetrics().length;
   }
@@ -141,6 +144,7 @@ class SkyTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SkyColors sky = context.sky;
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
     const List<String> labels = SkyStrings.tabLabels;
 
     return Container(
@@ -157,7 +161,7 @@ class SkyTabBar extends StatelessWidget {
                   constraints.maxWidth - 2 * SkyLayout.pageGutter;
               final List<double> intrinsic = <double>[
                 for (int i = 0; i < labels.length; i++)
-                  _labelWidth(labels[i], i == selectedIndex) +
+                  _labelWidth(labels[i], i == selectedIndex, scaler) +
                       2 * SkyLayout.navPaddingH,
               ];
               final double gaps = SkyLayout.navGap * (labels.length - 1);
@@ -169,15 +173,17 @@ class SkyTabBar extends StatelessWidget {
                 // item goes below its min-content width.
                 final List<double> floors = <double>[
                   for (int i = 0; i < labels.length; i++)
-                    _minWidth(labels[i], i == selectedIndex),
+                    _minWidth(labels[i], i == selectedIndex, scaler),
                 ];
                 List<int> open = <int>[
                   for (int i = 0; i < labels.length; i++)
                     if (intrinsic[i] - floors[i] > 0.01) i,
                 ];
                 while (deficit > 0.01 && open.isNotEmpty) {
-                  final double basis =
-                      open.fold<double>(0, (a, i) => a + intrinsic[i]);
+                  final double basis = open.fold<double>(
+                    0,
+                    (a, i) => a + intrinsic[i],
+                  );
                   if (basis <= 0) {
                     break;
                   }
@@ -209,14 +215,17 @@ class SkyTabBar extends StatelessWidget {
                 final int lines = _lines(
                   labels[i],
                   widths[i] - 2 * SkyLayout.navPaddingH,
+                  scaler,
                 );
                 if (lines > maxLines) {
                   maxLines = lines;
                 }
               }
               final double lineHeight =
-                  SkyTypography.bodySize * SkyTypography.bodyHeight;
-              final double height = maxLines * lineHeight +
+                  scaler.scale(SkyTypography.bodySize) *
+                  SkyTypography.bodyHeight;
+              final double height =
+                  maxLines * lineHeight +
                   2 * SkyLayout.navPaddingV +
                   SkyLayout.navBorderWidth;
 
@@ -226,19 +235,25 @@ class SkyTabBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: SkyLayout.pageGutter,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (int i = 0; i < labels.length; i++) ...<Widget>[
-                        if (i > 0) const SizedBox(width: SkyLayout.navGap),
-                        SkyTab(
-                          label: labels[i],
-                          selected: i == selectedIndex,
-                          width: widths[i],
-                          onTap: () => onTap(i),
-                        ),
+                  // Below ~370px the four labels no longer fit at their
+                  // min-content widths; the site lets the nav overflow, so
+                  // the row stays its natural width and can be scrolled.
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (int i = 0; i < labels.length; i++) ...<Widget>[
+                          if (i > 0) const SizedBox(width: SkyLayout.navGap),
+                          SkyTab(
+                            label: labels[i],
+                            selected: i == selectedIndex,
+                            width: widths[i],
+                            onTap: () => onTap(i),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               );

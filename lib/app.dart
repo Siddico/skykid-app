@@ -42,6 +42,9 @@ class SkykidApp extends StatelessWidget {
         builder: (BuildContext context, AppViewModel app, Widget? child) {
           return MaterialApp(
             title: SkyStrings.appTitle,
+            // The content is English only: keep the layout LTR even when the
+            // phone is set to Arabic, and keep the system text scale.
+            locale: const Locale('en'),
             debugShowCheckedModeBanner: false,
             theme: SkyTheme.light(),
             darkTheme: SkyTheme.dark(),
@@ -84,7 +87,10 @@ class _ContentGateState extends State<_ContentGate> {
       builder: (BuildContext context, AsyncSnapshot<SkykidContent> snapshot) {
         final SkykidContent? content = snapshot.data;
         if (content == null) {
-          return ColoredBox(color: context.sky.bg, child: const SizedBox.expand());
+          return ColoredBox(
+            color: context.sky.bg,
+            child: const SizedBox.expand(),
+          );
         }
         return MultiProvider(
           providers: <SingleChildWidget>[

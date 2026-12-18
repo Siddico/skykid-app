@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -64,6 +65,24 @@ void main() {
   late SkykidContent content;
 
   setUpAll(() async {
+    // Without the bundled families the test falls back to Ahem, whose fixed
+    // 1em advance wraps the chips into a different page height.
+    const Map<String, List<String>> families = <String, List<String>>{
+      'PatrickHand': <String>['google_fonts/PatrickHand-Regular.ttf'],
+      'IBMPlexSans': <String>[
+        'google_fonts/IBMPlexSans-Regular.ttf',
+        'google_fonts/IBMPlexSans-SemiBold.ttf',
+      ],
+      'IBMPlexMono': <String>['google_fonts/IBMPlexMono-Regular.ttf'],
+      'MaterialIcons': <String>['fonts/MaterialIcons-Regular.otf'],
+    };
+    for (final MapEntry<String, List<String>> entry in families.entries) {
+      final FontLoader loader = FontLoader(entry.key);
+      for (final String path in entry.value) {
+        loader.addFont(rootBundle.load(path));
+      }
+      await loader.load();
+    }
     content = await const SkykidRepository().loadContent();
   });
 
@@ -182,21 +201,24 @@ void main() {
     }
   });
 
-  testWidgets('The appearance toggle switches the theme',
+  testWidgets('The app follows the system appearance like the site',
       (WidgetTester tester) async {
+    // The site has no appearance toggle: it only answers prefers-color-scheme.
     await pumpApp(tester, content);
-    final BuildContext context = tester.element(find.byType(HomeShell));
-    final Brightness before = Theme.of(context).brightness;
+    expect(find.byIcon(Icons.dark_mode_outlined), findsNothing);
+    expect(
+      Theme.of(tester.element(find.byType(HomeShell))).brightness,
+      Brightness.light,
+    );
 
-    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-
-    final Brightness after = Theme.of(
-      tester.element(find.byType(HomeShell)),
-    ).brightness;
-    expect(after, isNot(before));
-    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(HomeShell))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('Back returns to the first tab before leaving the app',

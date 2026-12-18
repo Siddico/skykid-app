@@ -68,9 +68,16 @@ void main() {
   });
 
   const List<Size> sizes = <Size>[
+    Size(320, 640),
+    Size(360, 800),
     Size(390, 844),
+    Size(430, 932),
+    Size(768, 1024),
     Size(834, 1112),
+    Size(1024, 768),
     Size(1280, 800),
+    Size(1440, 900),
+    Size(844, 390),
   ];
 
   for (final Size size in sizes) {

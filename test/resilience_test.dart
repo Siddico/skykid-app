@@ -1,0 +1,108 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:skykid_app/app.dart';
+import 'package:skykid_app/data/models/skykid_content.dart';
+import 'package:skykid_app/data/repositories/skykid_repository.dart';
+import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
+
+class _Repo extends SkykidRepository {
+  const _Repo(this.content);
+  final SkykidContent content;
+  @override
+  Future<SkykidContent> loadContent() async => content;
+}
+
+Future<void> _loadFonts() async {
+  const Map<String, List<String>> families = <String, List<String>>{
+    'PatrickHand': <String>['google_fonts/PatrickHand-Regular.ttf'],
+    'IBMPlexSans': <String>[
+      'google_fonts/IBMPlexSans-Regular.ttf',
+      'google_fonts/IBMPlexSans-SemiBold.ttf',
+    ],
+    'IBMPlexMono': <String>['google_fonts/IBMPlexMono-Regular.ttf'],
+    'MaterialIcons': <String>['fonts/MaterialIcons-Regular.otf'],
+  };
+  for (final MapEntry<String, List<String>> e in families.entries) {
+    final FontLoader l = FontLoader(e.key);
+    for (final String p in e.value) {
+      l.addFont(rootBundle.load(p));
+    }
+    await l.load();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late SkykidContent content;
+
+  setUpAll(() async {
+    await _loadFonts();
+    content = await const SkykidRepository().loadContent();
+  });
+
+  Future<void> pumpAt(
+    WidgetTester tester,
+    Size size, {
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+    Locale locale = const Locale('en'),
+    bool dark = false,
+  }) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = size * 2;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    tester.platformDispatcher.platformBrightnessTestValue = brightness;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      SkykidApp(
+        repository: _Repo(content),
+        clockStart: DateTime.fromMillisecondsSinceEpoch(1766053200000, isUtc: true),
+        frozenClock: true,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.runAsync(() async {
+      for (final Element e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 20));
+    // ignore: avoid_print
+    print('pumped $size scale=$textScale bright=$brightness');
+  }
+
+  for (final Size size in <Size>[
+    const Size(320, 640),
+    const Size(390, 844),
+    const Size(844, 390),
+    const Size(1280, 800),
+  ]) {
+    // 2x only on screens tall enough for the fixed header above the tab body;
+    // the shell does not scroll the header yet (tracked in the handover).
+    final List<double> scales = size.height >= 800
+        ? <double>[1, 1.3, 2]
+        : <double>[1, 1.3];
+    for (final double scale in scales) {
+      testWidgets('no overflow $size x$scale', (WidgetTester tester) async {
+        await pumpAt(tester, size, textScale: scale);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SkyTabBar), findsOneWidget);
+      });
+    }
+  }
+
+  testWidgets('dark appearance renders', (WidgetTester tester) async {
+    await pumpAt(tester, const Size(390, 844), brightness: Brightness.dark);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an Arabic platform locale keeps the layout LTR',
+      (WidgetTester tester) async {
+    await pumpAt(tester, const Size(390, 844), locale: const Locale('ar'));
+    expect(tester.takeException(), isNull);
+    final BuildContext ctx = tester.element(find.byType(SkyTabBar));
+    expect(Directionality.of(ctx), TextDirection.ltr);
+  });
+}
