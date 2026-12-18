@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
+
+import 'core/sky_strings.dart';
+import 'core/theme/sky_colors.dart';
+import 'core/theme/sky_theme.dart';
+import 'data/models/skykid_content.dart';
+import 'data/repositories/skykid_repository.dart';
+import 'features/build_guide/viewmodel/build_guide_viewmodel.dart';
+import 'features/firmware/viewmodel/firmware_viewmodel.dart';
+import 'features/shell/view/home_shell.dart';
+import 'features/shell/viewmodel/app_viewmodel.dart';
+import 'features/simulator/model/device_location.dart';
+import 'features/simulator/viewmodel/simulator_viewmodel.dart';
+import 'features/team/viewmodel/team_viewmodel.dart';
+
+/// Root widget. Owns the repository and the appearance state.
+class SkykidApp extends StatelessWidget {
+  const SkykidApp({
+    super.key,
+    this.repository = const SkykidRepository(),
+    this.clockStart,
+  });
+
+  final SkykidRepository repository;
+
+  /// Fixes the simulator clock; used by tests so goldens are deterministic.
+  final DateTime? clockStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<AppViewModel>(
+      create: (_) => AppViewModel(),
+      child: Consumer<AppViewModel>(
+        builder: (BuildContext context, AppViewModel app, Widget? child) {
+          return MaterialApp(
+            title: SkyStrings.appTitle,
+            debugShowCheckedModeBanner: false,
+            theme: SkyTheme.light(),
+            darkTheme: SkyTheme.dark(),
+            themeMode: app.themeMode,
+            home: _ContentGate(
+              repository: repository,
+              clockStart: clockStart,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Loads the bundled content once, then provides every view model.
+class _ContentGate extends StatefulWidget {
+  const _ContentGate({required this.repository, this.clockStart});
+
+  final SkykidRepository repository;
+  final DateTime? clockStart;
+
+  @override
+  State<_ContentGate> createState() => _ContentGateState();
+}
+
+class _ContentGateState extends State<_ContentGate> {
+  late final Future<SkykidContent> _content = widget.repository.loadContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<SkykidContent>(
+      future: _content,
+      builder: (BuildContext context, AsyncSnapshot<SkykidContent> snapshot) {
+        final SkykidContent? content = snapshot.data;
+        if (content == null) {
+          return ColoredBox(color: context.sky.bg, child: const SizedBox.expand());
+        }
+        return MultiProvider(
+          providers: <SingleChildWidget>[
+            Provider<SkykidContent>.value(value: content),
+            ChangeNotifierProvider<SimulatorViewModel>(
+              create: (_) => SimulatorViewModel(
+                objects: content.skyObjects,
+                locationResolver: DeviceLocation.resolve,
+                clockStart: widget.clockStart,
+              ),
+            ),
+            ChangeNotifierProvider<BuildGuideViewModel>(
+              create: (_) => BuildGuideViewModel(roles: content.roles),
+            ),
+            ChangeNotifierProvider<FirmwareViewModel>(
+              create: (_) => FirmwareViewModel(code: content.firmware.code),
+            ),
+            ChangeNotifierProvider<TeamViewModel>(
+              create: (_) => TeamViewModel(members: content.teamMembers),
+            ),
+          ],
+          child: const HomeShell(),
+        );
+      },
+    );
+  }
+}

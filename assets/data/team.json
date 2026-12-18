@@ -1,0 +1,46 @@
+{
+  "heading": "Team Skykid",
+  "subtitle": "The ten people behind the project.",
+  "members": [
+    {
+      "initials": "RM",
+      "name": "Rahma Mahmoud"
+    },
+    {
+      "initials": "HM",
+      "name": "Hagar Mohamed"
+    },
+    {
+      "initials": "HA",
+      "name": "Hager Alaa"
+    },
+    {
+      "initials": "AM",
+      "name": "Arwa Mohamed"
+    },
+    {
+      "initials": "SM",
+      "name": "Sama Maher"
+    },
+    {
+      "initials": "BM",
+      "name": "Badr Mohamed"
+    },
+    {
+      "initials": "GG",
+      "name": "Gaafer Gouda"
+    },
+    {
+      "initials": "HE",
+      "name": "Hesham Elsayed"
+    },
+    {
+      "initials": "LA",
+      "name": "Lujain Ashraf"
+    },
+    {
+      "initials": "HM",
+      "name": "Hamza Mohamed"
+    }
+  ]
+}

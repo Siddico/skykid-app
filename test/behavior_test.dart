@@ -1,0 +1,218 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:skykid_app/app.dart';
+import 'package:skykid_app/data/models/skykid_content.dart';
+import 'package:skykid_app/data/repositories/skykid_repository.dart';
+import 'package:skykid_app/features/shell/view/home_shell.dart';
+import 'package:skykid_app/features/shell/viewmodel/app_viewmodel.dart';
+import 'package:skykid_app/features/simulator/view/simulator_view.dart';
+import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
+
+/// Serves the content that `setUpAll` read once, so the tests do not depend on
+/// asset-loading timing.
+class _PreloadedRepository extends SkykidRepository {
+  const _PreloadedRepository(this.content);
+
+  final SkykidContent content;
+
+  @override
+  Future<SkykidContent> loadContent() async => content;
+}
+
+/// The simulator runs off a frame ticker, so `pumpAndSettle` never returns;
+/// every helper below pumps a fixed number of frames instead.
+Future<void> pumpApp(WidgetTester tester, SkykidContent content) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(430, 932);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    SkykidApp(
+      repository: _PreloadedRepository(content),
+      clockStart: DateTime.utc(2026, 12, 18, 20),
+    ),
+  );
+  addTearDown(() async {
+    // Dispose the ticker with the tree so no transient callback outlives it.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+  for (int i = 0; i < 10 && find.byType(HomeShell).evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(find.byType(HomeShell), findsOneWidget);
+}
+
+SimulatorViewModel simulator(WidgetTester tester) => Provider.of<SimulatorViewModel>(
+      tester.element(find.byType(SimulatorView)),
+      listen: false,
+    );
+
+AppViewModel shell(WidgetTester tester) => Provider.of<AppViewModel>(
+      tester.element(find.byType(HomeShell)),
+      listen: false,
+    );
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text).first);
+  await tester.pump(const Duration(milliseconds: 20));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late SkykidContent content;
+
+  setUpAll(() async {
+    content = await const SkykidRepository().loadContent();
+  });
+
+  testWidgets('Connect chip toggles the connection', (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+
+    expect(vm.connected, isFalse);
+    expect(find.text('Connected'), findsNothing);
+
+    await tapText(tester, 'Connect');
+
+    expect(vm.connected, isTrue);
+    expect(find.text('Connected'), findsOneWidget);
+
+    await tapText(tester, 'Connected');
+
+    expect(vm.connected, isFalse);
+    expect(find.text('Connect'), findsOneWidget);
+  });
+
+  testWidgets('Picking a target selects it and enables Go',
+      (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+
+    await tapText(tester, 'Connect');
+    expect(vm.canGo, isTrue, reason: 'the default target is above the horizon');
+
+    await tapText(tester, 'Vega');
+    expect(vm.selectedObject.name, 'Vega');
+    expect(vm.canGo, isTrue);
+
+    // An object under the horizon is greyed out and cannot be selected.
+    await tapText(tester, 'Jupiter');
+    expect(vm.selectedObject.name, 'Vega');
+  });
+
+  testWidgets('Go slews the mount and then tracks the target',
+      (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+
+    await tapText(tester, 'Connect');
+    await tapText(tester, 'Saturn');
+    final double startAzimuth = vm.azimuth;
+    final double startAltitude = vm.altitude;
+
+    await tapText(tester, 'Go');
+
+    expect(vm.slewing, isTrue);
+    expect(vm.target?.name, 'Saturn');
+    expect(vm.status, contains('Slewing to Saturn'));
+
+    for (int i = 0; i < 600 && vm.slewing; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(vm.slewing, isFalse);
+    expect(vm.status, 'Tracking Saturn');
+    expect(vm.statusOk, isTrue);
+    expect(vm.azimuth, isNot(closeTo(startAzimuth, 0.001)));
+    expect(vm.altitude, isNot(closeTo(startAltitude, 0.001)));
+  });
+
+  testWidgets('Clock speed scales the simulated time',
+      (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+
+    double sample() {
+      final double start = vm.julianDay;
+      return start;
+    }
+
+    Future<double> elapsed() async {
+      final double start = sample();
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      return vm.julianDay - start;
+    }
+
+    final double realTime = await elapsed();
+    expect(realTime, greaterThan(0));
+
+    await tester.tap(find.text('real time'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('×600').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(vm.clockSpeed, 600);
+    final double fast = await elapsed();
+    expect(fast / realTime, greaterThan(100));
+  });
+
+  testWidgets('Every tab opens its own screen', (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    const List<String> labels = <String>[
+      'Simulator',
+      'Build guide',
+      'Firmware',
+      'Team',
+    ];
+
+    for (int index = 0; index < labels.length; index++) {
+      await tester.tap(find.widgetWithText(Tab, labels[index]));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(shell(tester).selectedTab, index);
+      final IndexedStack stack = tester.widget<IndexedStack>(
+        find.byType(IndexedStack),
+      );
+      expect(stack.index, index);
+    }
+  });
+
+  testWidgets('The appearance toggle switches the theme',
+      (WidgetTester tester) async {
+    await pumpApp(tester, content);
+    final BuildContext context = tester.element(find.byType(HomeShell));
+    final Brightness before = Theme.of(context).brightness;
+
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final Brightness after = Theme.of(
+      tester.element(find.byType(HomeShell)),
+    ).brightness;
+    expect(after, isNot(before));
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+  });
+
+  testWidgets('Back returns to the first tab before leaving the app',
+      (WidgetTester tester) async {
+    await pumpApp(tester, content);
+
+    await tester.tap(find.widgetWithText(Tab, 'Firmware'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(shell(tester).selectedTab, 2);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(shell(tester).selectedTab, 0);
+    final PopScope<dynamic> popScope = tester.widget<PopScope<dynamic>>(
+      find.byWidgetPredicate((Widget widget) => widget is PopScope),
+    );
+    expect(popScope.canPop, isTrue, reason: 'at the root back may exit');
+  });
+}

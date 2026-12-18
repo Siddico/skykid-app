@@ -1,0 +1,66 @@
+#include <NimBLEDevice.h>
+#include <AccelStepper.h>
+#include <math.h>
+
+#define SVC "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+#define RX  "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+const float STEPS_PER_DEG = 200.0 * 16 * 60 / 360.0;  // 533.3
+const float R = M_PI / 180.0;
+
+AccelStepper az(AccelStepper::DRIVER, 25, 26);
+AccelStepper alt(AccelStepper::DRIVER, 27, 14);
+
+volatile bool tracking = false;
+double ra, dec, lat, lon, unix0;
+uint32_t ms0;
+float azNow = 0, altNow = 0;   // degrees, set to 0 at the home mark
+
+void altAz(double t, float &A, float &h) {
+  double jd = t / 86400.0 + 2440587.5;
+  double lst = fmod(280.46061837 + 360.98564736629 * (jd - 2451545.0) + lon, 360.0);
+  double ha = (lst - ra) * R, d = dec * R, p = lat * R;
+  double s = sin(d) * sin(p) + cos(d) * cos(p) * cos(ha);
+  h = asin(s) / R;
+  A = fmod(atan2(sin(ha), cos(ha) * sin(p) - tan(d) * cos(p)) / R + 180.0 + 360.0, 360.0);
+}
+
+class Rx : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic *c) override {
+    std::string v = c->getValue();
+    if (v[0] == 'X') { tracking = false; return; }
+    if (sscanf(v.c_str(), "T,%lf,%lf,%lf,%lf,%lf", &ra, &dec, &lat, &lon, &unix0) == 5) {
+      ms0 = millis();
+      tracking = true;
+    }
+  }
+};
+
+void setup() {
+  pinMode(33, OUTPUT); digitalWrite(33, LOW);          // enable drivers
+  az.setMaxSpeed(4000);  az.setAcceleration(3000);     // about 7.5 deg/s
+  alt.setMaxSpeed(4000); alt.setAcceleration(3000);
+  NimBLEDevice::init("Skykid");
+  NimBLEServer *s = NimBLEDevice::createServer();
+  NimBLECharacteristic *c = s->createService(SVC)->createCharacteristic(RX, NIMBLE_PROPERTY::WRITE);
+  c->setCallbacks(new Rx());
+  s->getServiceByUUID(SVC)->start();
+  NimBLEDevice::getAdvertising()->addServiceUUID(SVC);
+  NimBLEDevice::getAdvertising()->start();
+}
+
+void loop() {
+  static uint32_t last = 0;
+  if (tracking && millis() - last > 100) {           // 10 Hz target update
+    last = millis();
+    float A, h;
+    altAz(unix0 + (millis() - ms0) / 1000.0, A, h);
+    if (h > 0) {
+      float d = fmod(A - fmod(azNow, 360.0f) + 540.0f, 360.0f) - 180.0f;  // shortest way
+      azNow = constrain(azNow + d, -270.0f, 270.0f);
+      altNow = constrain(h, 0.0f, 90.0f);
+      az.moveTo(azNow * STEPS_PER_DEG);
+      alt.moveTo(altNow * STEPS_PER_DEG);
+    }
+  }
+  az.run(); alt.run();
+}

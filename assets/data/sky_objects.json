@@ -1,0 +1,55 @@
+{
+  "objects": [
+    {
+      "name": "Saturn",
+      "planet": "sat"
+    },
+    {
+      "name": "Jupiter",
+      "planet": "jup"
+    },
+    {
+      "name": "Mars",
+      "planet": "mar"
+    },
+    {
+      "name": "Venus",
+      "planet": "ven"
+    },
+    {
+      "name": "Sirius",
+      "ra": 101.287,
+      "dec": -16.716
+    },
+    {
+      "name": "Vega",
+      "ra": 279.234,
+      "dec": 38.784
+    },
+    {
+      "name": "Betelgeuse",
+      "ra": 88.793,
+      "dec": 7.407
+    },
+    {
+      "name": "Polaris",
+      "ra": 37.95,
+      "dec": 89.264
+    },
+    {
+      "name": "Orion Nebula",
+      "ra": 83.82,
+      "dec": -5.39
+    },
+    {
+      "name": "Andromeda Galaxy",
+      "ra": 10.685,
+      "dec": 41.269
+    },
+    {
+      "name": "Pleiades",
+      "ra": 56.75,
+      "dec": 24.117
+    }
+  ]
+}
