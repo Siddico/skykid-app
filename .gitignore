@@ -3,7 +3,9 @@
 .packages
 .pub-cache/
 .pub/
-build/
+/build/
+/android/build/
+/android/app/build/
 .flutter-plugins
 .flutter-plugins-dependencies
 *.iml
