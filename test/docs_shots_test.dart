@@ -134,4 +134,33 @@ void main() {
       await _shot(tester, 'docs/screenshots/$name.png');
     });
   }
+
+  for (final (String name, int at) in <(String, int)>[
+    ('01', 220),
+    ('02', 430),
+    ('03', 760),
+  ]) {
+    testWidgets('hero frame $name', (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(780, 1688);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: kShotRoot,
+          child: SkykidApp(
+            showSplash: false,
+            clockStart: DateTime.utc(2026, 12, 18, 20),
+          ),
+        ),
+      );
+      // Fixed budget so each frame lands at a known point of the entrance.
+      await tester.pump();
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await _settleImages(tester);
+      await tester.pump(Duration(milliseconds: at));
+      await _shot(tester, 'docs/brand/hero-$name.png');
+    });
+  }
 }
