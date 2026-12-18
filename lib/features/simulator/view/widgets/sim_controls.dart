@@ -7,7 +7,6 @@ import '../../../../widgets/compact_dropdown.dart';
 import '../../../../widgets/compact_number_field.dart';
 import '../../../../widgets/sky_checkbox.dart';
 import '../../../../widgets/sky_chip.dart';
-import '../../viewmodel/simulator_viewmodel.dart';
 
 /// The `.ctl` row: connect, go, tracking toggle, clock speed and coordinates.
 class SimControls extends StatelessWidget {
@@ -26,8 +25,6 @@ class SimControls extends StatelessWidget {
     required this.onLatitudeChanged,
     required this.onLongitudeChanged,
     required this.onUseMyLocation,
-    required this.onLocationAction,
-    this.locationAction,
   });
 
   static const List<double> clockSpeeds = <double>[1, 60, 600];
@@ -45,21 +42,6 @@ class SimControls extends StatelessWidget {
   final ValueChanged<double> onLatitudeChanged;
   final ValueChanged<double> onLongitudeChanged;
   final VoidCallback onUseMyLocation;
-
-  /// The next step after a location attempt failed, when there is one.
-  final LocationAction? locationAction;
-  final VoidCallback onLocationAction;
-
-  static String _actionLabel(LocationAction action) {
-    switch (action) {
-      case LocationAction.openAppSettings:
-        return SkyStrings.openAppSettings;
-      case LocationAction.openLocationSettings:
-        return SkyStrings.openLocationSettings;
-      case LocationAction.retry:
-        return SkyStrings.tryAgain;
-    }
-  }
 
   String _clockLabel(double speed) {
     switch (speed) {
@@ -135,14 +117,6 @@ class SimControls extends StatelessWidget {
           ],
         ),
         SkyChip(label: SkyStrings.useMyLocation, onTap: onUseMyLocation),
-        // The way out of a failed attempt sits beside the message it belongs
-        // to, filled in so it reads as the thing to tap.
-        if (locationAction != null)
-          SkyChip(
-            label: _actionLabel(locationAction!),
-            active: true,
-            onTap: onLocationAction,
-          ),
       ],
     );
   }

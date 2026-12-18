@@ -10,6 +10,7 @@ import '../../../widgets/object_chip.dart';
 import '../../../widgets/page_scroll_view.dart';
 import '../model/device_location.dart';
 import '../viewmodel/simulator_viewmodel.dart';
+import 'widgets/location_dialog.dart';
 import 'widgets/sim_controls.dart';
 import 'widgets/stage_view.dart';
 
@@ -49,17 +50,37 @@ class _SimulatorViewState extends State<SimulatorView>
     super.dispose();
   }
 
-  /// Carries out the action the view model picked for a failed location
-  /// attempt: the system settings screen, or another try.
-  Future<void> _runLocationAction(SimulatorViewModel viewModel) async {
-    switch (viewModel.locationAction) {
-      case LocationAction.openAppSettings:
+  /// Reads the position, and when there is none puts the reason and its one
+  /// action in front of the user as a card in the app's own style.
+  ///
+  /// The card opens only from this tap, once per attempt: it never appears on
+  /// its own, and closing it leaves the screen exactly as it was.
+  Future<void> _useMyLocation(SimulatorViewModel viewModel) async {
+    final LocationFailure? failure = await viewModel.useMyLocation();
+    if (failure == null || !mounted) {
+      return;
+    }
+    final bool? act = await showDialog<bool>(
+      context: context,
+      barrierColor: context.sky.ink.withValues(alpha: 0.32),
+      builder: (BuildContext context) => LocationDialog.forFailure(
+        failure,
+        onAction: () => Navigator.of(context).pop(true),
+      ),
+    );
+    if (act != true || !mounted) {
+      return;
+    }
+    switch (failure) {
+      case LocationFailure.deniedForever:
         await DeviceLocation.openAppSettings();
-      case LocationAction.openLocationSettings:
+      case LocationFailure.serviceDisabled:
         await DeviceLocation.openLocationSettings();
-      case LocationAction.retry:
-      case null:
-        await viewModel.useMyLocation();
+      case LocationFailure.denied:
+      case LocationFailure.noFix:
+        await _useMyLocation(viewModel);
+      case LocationFailure.unsupported:
+        break;
     }
   }
 
@@ -131,14 +152,12 @@ class _SimulatorViewState extends State<SimulatorView>
                   onClockSpeedChanged: viewModel.setClockSpeed,
                   onLatitudeChanged: viewModel.setLatitude,
                   onLongitudeChanged: viewModel.setLongitude,
-                  onUseMyLocation: viewModel.useMyLocation,
-                  locationAction: viewModel.locationAction,
-                  onLocationAction: () => _runLocationAction(viewModel),
+                  onUseMyLocation: () => _useMyLocation(viewModel),
                 ),
                 const SizedBox(height: 8),
-                // `.status` on the site: one line of plain text, left aligned,
-                // 14px and mute, with a 20px floor so the page does not jump
-                // when the message changes. No frame around it.
+                // `.status` on the site: the pointing status, plain left
+                // aligned 14px text with no frame. Location problems are not
+                // reported here; they open as a card over the page.
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 20),
                   child: Text(

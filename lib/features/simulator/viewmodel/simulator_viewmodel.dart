@@ -10,9 +10,6 @@ import '../model/device_location.dart';
 /// Reads the device position, or says why it could not.
 typedef LocationResolver = Future<LocationOutcome> Function();
 
-/// The one action that moves a failed location attempt forward.
-enum LocationAction { retry, openAppSettings, openLocationSettings }
-
 /// Owns every piece of simulator state and the pointing loop.
 ///
 /// The view only feeds it frame deltas and renders what it exposes.
@@ -56,7 +53,6 @@ class SimulatorViewModel extends ChangeNotifier {
   AltAz? _frozen;
   double _secondsSinceListRefresh = 0;
   String _status = SkyStrings.statusConnect;
-  LocationAction? _locationAction;
   late List<double> _objectAltitudes;
 
   List<double> get objectAltitudes => _objectAltitudes;
@@ -72,10 +68,6 @@ class SimulatorViewModel extends ChangeNotifier {
   double get clockSpeed => _speed;
   String get status => _status;
   bool get statusOk => _statusOk;
-
-  /// Set when the last location attempt failed: the screen shows one chip that
-  /// carries out this action, so the message is never a dead end.
-  LocationAction? get locationAction => _locationAction;
   SkyObject? get target => _target;
   String get targetShortName => _target?.shortName ?? '';
 
@@ -200,13 +192,16 @@ class SimulatorViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> useMyLocation() async {
+  /// Reads the device position.
+  ///
+  /// Returns null when the coordinates were filled in, and the reason when
+  /// there is no position, so the screen can put the reason and its one action
+  /// in front of the user instead of leaving the pointing status line to say
+  /// something the user cannot act on.
+  Future<LocationFailure?> useMyLocation() async {
     final LocationResolver? resolver = locationResolver;
     if (resolver == null) {
-      _setStatus(SkyStrings.statusLocationUnavailable, ok: false);
-      _locationAction = null;
-      notifyListeners();
-      return;
+      return LocationFailure.unsupported;
     }
     final LocationOutcome outcome = await resolver();
     switch (outcome) {
@@ -214,37 +209,11 @@ class SimulatorViewModel extends ChangeNotifier {
         _latitude = point.latitude;
         _longitude = point.longitude;
         _objectAltitudes = _measureAltitudes();
-        _locationAction = null;
         _refreshStatus();
+        notifyListeners();
+        return null;
       case LocationUnavailable(:final LocationFailure reason):
-        _setStatus(_locationMessage(reason), ok: false);
-        _locationAction = _locationNextStep(reason);
-    }
-    notifyListeners();
-  }
-
-  static String _locationMessage(LocationFailure reason) {
-    switch (reason) {
-      case LocationFailure.deniedForever:
-        return SkyStrings.statusLocationDeniedForever;
-      case LocationFailure.serviceDisabled:
-        return SkyStrings.statusLocationServiceOff;
-      case LocationFailure.denied:
-        return SkyStrings.statusLocationDenied;
-      case LocationFailure.noFix:
-        return SkyStrings.statusLocationNoFix;
-    }
-  }
-
-  static LocationAction _locationNextStep(LocationFailure reason) {
-    switch (reason) {
-      case LocationFailure.deniedForever:
-        return LocationAction.openAppSettings;
-      case LocationFailure.serviceDisabled:
-        return LocationAction.openLocationSettings;
-      case LocationFailure.denied:
-      case LocationFailure.noFix:
-        return LocationAction.retry;
+        return reason;
     }
   }
 

@@ -38,6 +38,9 @@ abstract final class SkyLayout {
   /// `.stagebox { border-radius: 14px }`
   static const double stageRadius = 14;
 
+  /// The corner the site's cards use, reused by the popup over the page.
+  static const double cardRadius = 16;
+
   /// `.chip { border-radius: 99px }`
   static const double chipRadius = 99;
 

@@ -227,7 +227,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('A denied location keeps the typed coordinates and offers a retry',
+  test('A denied location leaves the typed coordinates and reports why',
       () async {
     final SimulatorViewModel vm = SimulatorViewModel(
       objects: content.skyObjects,
@@ -235,10 +235,10 @@ void main() {
           const LocationUnavailable(LocationFailure.denied),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     );
-    await vm.useMyLocation();
-    expect(vm.status, SkyStrings.statusLocationDenied);
-    expect(vm.locationAction, LocationAction.retry);
+    final LocationFailure? failure = await vm.useMyLocation();
+    expect(failure, LocationFailure.denied);
     expect(vm.latitude, 45);
+    expect(vm.status, SkyStrings.statusConnect);
   });
 
   test('No location support reports the typed-coordinate message', () async {
@@ -246,9 +246,9 @@ void main() {
       objects: content.skyObjects,
       clockStart: DateTime.utc(2026, 12, 18, 20),
     );
-    await vm.useMyLocation();
-    expect(vm.status, SkyStrings.statusLocationUnavailable);
-    expect(vm.locationAction, isNull);
+    final LocationFailure? failure = await vm.useMyLocation();
+    expect(failure, LocationFailure.unsupported);
+    expect(vm.status, SkyStrings.statusConnect);
   });
 
   test('A granted location updates both coordinates', () async {
@@ -259,10 +259,10 @@ void main() {
       ),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     );
-    await vm.useMyLocation();
+    final LocationFailure? failure = await vm.useMyLocation();
+    expect(failure, isNull);
     expect(vm.latitude, 30.1);
     expect(vm.longitude, 31.4);
-    expect(vm.locationAction, isNull);
   });
 
   test('The pointing maths matches the site for a fixed star', () {

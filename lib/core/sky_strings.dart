@@ -69,23 +69,31 @@ abstract final class SkyStrings {
   static String statusHasSet(String name) =>
       '$name has set. Choose another object.';
 
-  // Location. Every failure names the way out, and the action beside it opens
-  // the screen that fixes it, so the user is never left on a dead end.
-  static const String statusLocationUnavailable =
-      'Location is not available on this device. Type latitude and longitude.';
-  static const String statusLocationDenied =
-      'Location permission was declined. Try again, or type latitude and '
-      'longitude.';
-  static const String statusLocationDeniedForever =
-      'Location permission is off for this app. Open the app settings to turn '
-      'it on, or type latitude and longitude.';
-  static const String statusLocationServiceOff =
-      'Location is turned off on this device. Open the location settings to '
-      'turn it on, or type latitude and longitude.';
-  static const String statusLocationNoFix =
-      'No location came back in time. Try again, or type latitude and '
-      'longitude.';
+  // Location. The card that answers a failed attempt: a short title, one line
+  // of explanation, and the one action that moves the user forward.
+  static const String locationDeniedForeverTitle = 'Location permission is off';
+  static const String locationDeniedForeverBody =
+      'This app needs your permission to read the position. Turn it on in the '
+      'app settings, or type the coordinates yourself.';
+  static const String locationServiceOffTitle = 'Location is off';
+  static const String locationServiceOffBody =
+      'Location is switched off for the whole device. Turn it on in the '
+      'location settings, or type the coordinates yourself.';
+  static const String locationDeniedTitle = 'Permission declined';
+  static const String locationDeniedBody =
+      'The app cannot read your position without it. Try again and allow the '
+      'request, or type the coordinates yourself.';
+  static const String locationNoFixTitle = 'No location yet';
+  static const String locationNoFixBody =
+      'No position came back in time. Try again, or type the coordinates '
+      'yourself.';
+  static const String locationUnsupportedTitle = 'Location unavailable';
+  static const String locationUnsupportedBody =
+      'This device cannot provide a position. Type the latitude and longitude '
+      'instead.';
   static const String openAppSettings = 'Open app settings';
   static const String openLocationSettings = 'Open location settings';
   static const String tryAgain = 'Try again';
+  static const String cancel = 'Cancel';
+  static const String close = 'Close';
 }

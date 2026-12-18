@@ -10,6 +10,7 @@ import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
 import 'package:skykid_app/features/simulator/model/device_location.dart';
+import 'package:skykid_app/features/simulator/view/widgets/location_dialog.dart';
 
 /// Stands in for the platform so the location path runs end to end without a
 /// device: the same code the app runs, against scripted answers.
@@ -255,12 +256,13 @@ void main() {
       await tester.ensureVisible(find.text(text).first);
       await tester.pump();
       await tester.tap(find.text(text).first);
-      for (int i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
+      // Long enough for the card's open or close transition to finish.
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
       }
     }
 
-    testWidgets('a stored position fills both coordinates', (
+    testWidgets('a stored position fills both coordinates and opens nothing', (
       WidgetTester tester,
     ) async {
       await boot(tester, _FakeGeolocator(lastKnown: _position(30.1, 31.4)));
@@ -270,11 +272,11 @@ void main() {
       // types coordinates by hand.
       expect(find.text('30.10'), findsOneWidget);
       expect(find.text('31.40'), findsOneWidget);
-      expect(find.text(SkyStrings.tryAgain), findsNothing);
-      expect(find.text(SkyStrings.openAppSettings), findsNothing);
+      expect(find.byType(LocationDialog), findsNothing);
+      expect(find.text(SkyStrings.statusConnect), findsOneWidget);
     });
 
-    testWidgets('a permission denied for good offers the app settings', (
+    testWidgets('a permission denied for good opens the card that fixes it', (
       WidgetTester tester,
     ) async {
       final _FakeGeolocator platform = _FakeGeolocator(
@@ -283,33 +285,39 @@ void main() {
       await boot(tester, platform);
       await tapText(tester, SkyStrings.useMyLocation);
 
-      expect(find.text(SkyStrings.statusLocationDeniedForever), findsOneWidget);
-      expect(find.text(SkyStrings.openAppSettings), findsOneWidget);
+      expect(find.byType(LocationDialog), findsOneWidget);
+      expect(find.text(SkyStrings.locationDeniedForeverTitle), findsOneWidget);
+      expect(find.text(SkyStrings.locationDeniedForeverBody), findsOneWidget);
+      // The pointing status line is untouched: the message is in the card.
+      expect(find.text(SkyStrings.statusConnect), findsOneWidget);
 
       await tapText(tester, SkyStrings.openAppSettings);
+
+      expect(find.byType(LocationDialog), findsNothing);
       expect(platform.appSettingsCalls, 1);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a switched-off service offers the location settings', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('a switched-off service opens the card for the location settings',
+        (WidgetTester tester) async {
       final _FakeGeolocator platform = _FakeGeolocator(serviceEnabled: false);
       await boot(tester, platform);
       await tapText(tester, SkyStrings.useMyLocation);
 
-      expect(find.text(SkyStrings.statusLocationServiceOff), findsOneWidget);
-      expect(find.text(SkyStrings.openLocationSettings), findsOneWidget);
+      expect(find.text(SkyStrings.locationServiceOffTitle), findsOneWidget);
+      expect(find.text(SkyStrings.locationServiceOffBody), findsOneWidget);
 
       await tapText(tester, SkyStrings.openLocationSettings);
+
+      expect(find.byType(LocationDialog), findsNothing);
       expect(platform.locationSettingsCalls, 1);
     });
 
     testWidgets('a declined request offers another try that works', (
       WidgetTester tester,
     ) async {
-      // The first attempt is declined, the second is granted: the retry chip
-      // has to lead somewhere, not just repeat the same message.
+      // The first attempt is declined, the second is granted: the card's
+      // action has to lead somewhere, not just repeat the same message.
       final _FakeGeolocator platform = _FakeGeolocator(
         permission: LocationPermission.denied,
         answerToRequest: LocationPermission.denied,
@@ -318,14 +326,15 @@ void main() {
       await boot(tester, platform);
       await tapText(tester, SkyStrings.useMyLocation);
 
-      expect(find.text(SkyStrings.statusLocationDenied), findsOneWidget);
-      expect(find.text(SkyStrings.tryAgain), findsOneWidget);
+      expect(find.text(SkyStrings.locationDeniedTitle), findsOneWidget);
+      expect(find.text(SkyStrings.locationDeniedBody), findsOneWidget);
 
       platform.permission = LocationPermission.whileInUse;
       await tapText(tester, SkyStrings.tryAgain);
 
+      expect(find.byType(LocationDialog), findsNothing);
       expect(find.text('30.10'), findsOneWidget);
-      expect(find.text(SkyStrings.tryAgain), findsNothing);
+      expect(find.text('31.40'), findsOneWidget);
     });
 
     testWidgets('a fix that never arrives offers another try', (
@@ -334,8 +343,37 @@ void main() {
       await boot(tester, _FakeGeolocator(currentError: TimeoutException('x')));
       await tapText(tester, SkyStrings.useMyLocation);
 
-      expect(find.text(SkyStrings.statusLocationNoFix), findsOneWidget);
+      expect(find.text(SkyStrings.locationNoFixTitle), findsOneWidget);
+      expect(find.text(SkyStrings.locationNoFixBody), findsOneWidget);
       expect(find.text(SkyStrings.tryAgain), findsOneWidget);
+    });
+
+    testWidgets('cancel closes the card and changes nothing', (
+      WidgetTester tester,
+    ) async {
+      final _FakeGeolocator platform = _FakeGeolocator(
+        permission: LocationPermission.deniedForever,
+      );
+      await boot(tester, platform);
+      await tapText(tester, SkyStrings.useMyLocation);
+      expect(find.byType(LocationDialog), findsOneWidget);
+
+      await tapText(tester, SkyStrings.cancel);
+
+      expect(find.byType(LocationDialog), findsNothing);
+      expect(platform.appSettingsCalls, 0);
+      expect(find.text('45'), findsOneWidget, reason: 'latitude is unchanged');
+      expect(find.text(SkyStrings.statusConnect), findsOneWidget);
+    });
+
+    testWidgets('the card never opens on its own', (
+      WidgetTester tester,
+    ) async {
+      await boot(tester, _FakeGeolocator(permission: LocationPermission.denied));
+      for (int i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byType(LocationDialog), findsNothing);
     });
 
     testWidgets('the note reads from the left, like the site', (

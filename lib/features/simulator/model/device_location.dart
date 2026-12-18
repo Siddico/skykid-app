@@ -17,6 +17,9 @@ enum LocationFailure {
 
   /// The permission is granted but no fix arrived in time.
   noFix,
+
+  /// This build has no location source at all.
+  unsupported,
 }
 
 /// The result of one attempt to read the device position.

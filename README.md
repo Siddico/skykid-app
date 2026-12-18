@@ -207,10 +207,11 @@ Over-the-air Dart updates are not wired up yet. The next step is
 
 `test/location_test.dart` runs the location path end to end against a stand-in
 platform. The stored position is used before any wait for a fix; otherwise a
-fresh fix is asked for with an 8-second limit. Each of the four failures —
-permission off for good, location switched off, permission declined, no fix in
-time — shows its own message and its own way forward: open the app settings,
-open the location settings, or try again.
+fresh fix is asked for with an 8-second limit. Each failure — permission off for
+good, location switched off, permission declined, no fix in time — opens a card
+in the app's own style over the page, with the one action that moves the user on:
+open the app settings, open the location settings, or try again. Cancel closes
+it and changes nothing, and the card never opens on its own.
 
 `test/edge_cases_test.dart` covers scrolling, rapid taps, rotation, backgrounding
 and the pointing maths; `test/resilience_test.dart` renders every size at 1×,
