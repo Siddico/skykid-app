@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Shell state: which tab is open and which appearance the user picked.
+/// Shell state: which tab is open and which appearance the app uses.
 ///
-/// The app starts on [ThemeMode.system] and switches to an explicit light or
-/// dark choice the first time the toggle is used.
+/// The app always starts light, like the site does on the phone this was
+/// matched against. It does not follow the system appearance: the site has no
+/// appearance toggle, and a phone in dark mode would otherwise open the app in
+/// a theme the site never shows. The dark palette stays available through
+/// [toggleAppearance] for anyone who wants it later; there is no UI for it.
 class AppViewModel extends ChangeNotifier {
-  ThemeMode _themeMode = ThemeMode.system;
+  AppViewModel({ThemeMode initialTheme = ThemeMode.light})
+      : _themeMode = initialTheme;
+
+  ThemeMode _themeMode;
   int _selectedTab = 0;
 
   ThemeMode get themeMode => _themeMode;

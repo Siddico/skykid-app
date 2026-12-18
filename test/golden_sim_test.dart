@@ -83,7 +83,10 @@ void main() {
   for (final Size size in sizes) {
     final String tag = '${size.width.toInt()}x${size.height.toInt()}';
 
-    Future<void> boot(WidgetTester tester) async {
+    Future<void> boot(
+      WidgetTester tester, {
+      ThemeMode theme = ThemeMode.light,
+    }) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = size * 2;
       addTearDown(tester.view.reset);
@@ -92,6 +95,7 @@ void main() {
           repository: _PreloadedRepository(content),
           clockStart: kCaptureInstant,
           frozenClock: true,
+          themeMode: theme,
         ),
       );
       addTearDown(() async {
@@ -129,9 +133,8 @@ void main() {
     });
 
     testWidgets('simulator dark $tag', (WidgetTester tester) async {
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
-      await boot(tester);
+      // The app opens light; the dark theme is still covered here.
+      await boot(tester, theme: ThemeMode.dark);
       await expectLater(
         find.byType(SkykidApp),
         matchesGoldenFile('goldens/sim_dark_$tag.png'),

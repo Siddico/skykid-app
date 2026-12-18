@@ -60,6 +60,7 @@ void main() {
         repository: _Repo(content),
         clockStart: DateTime.fromMillisecondsSinceEpoch(1766053200000, isUtc: true),
         frozenClock: true,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       ),
     );
     await tester.pump(const Duration(milliseconds: 20));
@@ -90,8 +91,12 @@ void main() {
   }
 
   testWidgets('dark appearance renders', (WidgetTester tester) async {
-    await pumpAt(tester, const Size(390, 844), brightness: Brightness.dark);
+    await pumpAt(tester, const Size(390, 844), dark: true);
     expect(tester.takeException(), isNull);
+    expect(
+      Theme.of(tester.element(find.byType(SkyTabBar))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets('an Arabic platform locale keeps the layout LTR',

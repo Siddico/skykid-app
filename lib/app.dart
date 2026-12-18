@@ -22,6 +22,7 @@ class SkykidApp extends StatelessWidget {
     this.repository = const SkykidRepository(),
     this.clockStart,
     this.frozenClock = false,
+    this.themeMode = ThemeMode.light,
   });
 
   final SkykidRepository repository;
@@ -34,10 +35,14 @@ class SkykidApp extends StatelessWidget {
   /// captured at the same instant.
   final bool frozenClock;
 
+  /// The appearance the app opens in. The site has no appearance toggle, so
+  /// the app opens light; tests pass [ThemeMode.dark] to cover the dark theme.
+  final ThemeMode themeMode;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AppViewModel>(
-      create: (_) => AppViewModel(),
+      create: (_) => AppViewModel(initialTheme: themeMode),
       child: Consumer<AppViewModel>(
         builder: (BuildContext context, AppViewModel app, Widget? child) {
           return MaterialApp(

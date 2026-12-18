@@ -206,9 +206,10 @@ void main() {
     }
   });
 
-  testWidgets('The app follows the system appearance like the site',
+  testWidgets('The app opens light whatever the system appearance is',
       (WidgetTester tester) async {
-    // The site has no appearance toggle: it only answers prefers-color-scheme.
+    // The site has no appearance toggle and reads light on this phone, so the
+    // app always opens light; it does not follow the system appearance.
     await pumpApp(tester, content);
     expect(find.byIcon(Icons.dark_mode_outlined), findsNothing);
     expect(
@@ -222,7 +223,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(
       Theme.of(tester.element(find.byType(HomeShell))).brightness,
-      Brightness.dark,
+      Brightness.light,
+      reason: 'a phone in dark mode still opens the app in the site light theme',
     );
   });
 

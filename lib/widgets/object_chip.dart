@@ -37,7 +37,9 @@ class ObjectChip extends StatelessWidget {
         child: MouseRegion(
           cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            // `font:13px/1.55` is a 20.15 line box on the site and a rounded
+            // 20 in Flutter; the trimmed padding keeps the 32.1px pill height.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
             decoration: BoxDecoration(
               color: selected
                   ? sky.ind.withValues(alpha: 0.14)

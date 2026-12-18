@@ -30,7 +30,10 @@ class SkyChip extends StatelessWidget {
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          // Chrome's flex line box for `font:12px/1.55` is 18.6 tall; Flutter
+          // rounds the same line to 19, so the padding is trimmed to keep the
+          // pill the 28.6px tall it is on the site.
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
           decoration: BoxDecoration(
             color: active ? sky.ind : Colors.transparent,
             border: Border.all(
