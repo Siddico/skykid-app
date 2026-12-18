@@ -30,9 +30,17 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('app renders every tab at three sizes', (WidgetTester tester) async {
+  testWidgets('app renders every tab at three sizes', (
+    WidgetTester tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // Skip the stage entrance so the goldens capture the settled page.
+    tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
 
     const List<Size> sizes = <Size>[
       Size(390, 844),
@@ -49,7 +57,10 @@ void main() {
     for (final Size size in sizes) {
       tester.view.physicalSize = size;
       await tester.pumpWidget(
-        SkykidApp(clockStart: DateTime.utc(2026, 12, 18, 20)),
+        SkykidApp(
+          showSplash: false,
+          clockStart: DateTime.utc(2026, 12, 18, 20),
+        ),
       );
       await tester.runAsync(() async {
         for (final Element element in find.byType(Image).evaluate()) {

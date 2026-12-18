@@ -1,10 +1,19 @@
-# Skykid
+# Thuraya
 
-A native Flutter companion app for **Skykid**, a smart motorized alt-azimuth
-telescope: a two-axis mount on a tripod, driven by two geared stepper motors and
-an ESP32. The app reproduces the Skykid project site
+A native Flutter companion app for **Thuraya** (ثريا), the smart motorized
+alt-azimuth telescope: a two-axis mount on a tripod, driven by two geared
+stepper motors and an ESP32. The app reproduces the Skykid project site
 (<https://skykid-rho.vercel.app/>) as native Flutter widgets and keeps the
 interactive pointing simulator working.
+
+Thuraya is the Arabic name for the Pleiades, the star cluster the mark aims at.
+The display name is Thuraya everywhere people see it (launcher, header, splash);
+the Dart package, the Android application id (`com.skykid.app`) and this
+repository keep the Skykid name so existing installs and links keep working.
+
+| | |
+| --- | --- |
+| ![Brand](docs/brand/brand-sheet.png) | ![Splash](docs/brand/splash-06-settled.png) |
 
 | Simulator | Build guide | Firmware | Team |
 | --- | --- | --- | --- |
@@ -25,6 +34,27 @@ interactive pointing simulator working.
 The app follows the system light/dark appearance and can be toggled from the
 header.
 
+## Brand
+
+The mark is the telescope from the project sketch, redrawn as clean vectors:
+a tube on a tripod, aimed at the seven stars of the Pleiades. It is one drawing
+in two forms — `assets/brand/thuraya_mark.svg` for artwork and
+`lib/core/brand/thuraya_mark.dart` for the app, on the same 96x96 grid, so the
+splash can animate the mount, the tube and the stars separately.
+
+* **Name.** Display name Thuraya / ثريا. Android label `Thuraya`, header title
+  `Thuraya – smart motorized telescope`, package id and repo unchanged.
+* **Splash.** A widget, not an image: the stars arrive, the tripod rises from
+  below, the tube swings down and settles, then the name comes up. It runs for
+  2.2 s, fades into the app over 320 ms, opens settled when the system asks for
+  reduced motion, and is skipped entirely by the tests.
+* **Hero.** The simulator stage keeps the site's artwork and coordinates; the
+  only change is an entrance that draws it in and settles the tube, ending on
+  the exact resting pose so pointing behaviour and readouts are untouched.
+* **Icons.** Legacy, adaptive and 512px icons are generated from the same mark.
+
+Proof images, frames and the splash video live in `docs/brand/`.
+
 ## Project structure
 
 ```
@@ -32,6 +62,7 @@ lib/
 ├── main.dart                     # entry point
 ├── app.dart                      # MaterialApp, providers, content gate
 ├── core/
+│   ├── brand/thuraya_mark.dart   # the mark, drawn as vectors
 │   ├── sky_strings.dart          # every user-visible string
 │   └── theme/
 │       ├── sky_colors.dart       # the seven CSS variables, light + dark
@@ -45,6 +76,7 @@ lib/
 │       └── skykid_repository.dart# reads the bundled JSON, one seam for a future API
 ├── features/
 │   ├── shell/                    # view (header, tab bar, frame) + viewmodel
+│   ├── splash/                   # the animated opening screen
 │   ├── simulator/
 │   │   ├── model/                # astronomy.dart (pure maths), device_location.dart
 │   │   ├── viewmodel/            # SimulatorViewModel (all simulator state)
@@ -54,6 +86,7 @@ lib/
 │   └── team/                     # view + viewmodel
 └── widgets/                      # shared, reusable widgets
 assets/
+├── brand/                        # the mark and lockup, SVG + a 512px icon
 ├── data/                         # build_guide.json, team.json, firmware.json,
 │                                 # sky_objects.json
 ├── stage/                        # the three drawings of the telescope stage

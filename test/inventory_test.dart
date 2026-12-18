@@ -51,13 +51,20 @@ void main() {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(780, 1688);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SkykidApp(clockStart: DateTime.utc(2026, 12, 18, 20)));
+    await tester.pumpWidget(
+      SkykidApp(showSplash: false, clockStart: DateTime.utc(2026, 12, 18, 20)),
+    );
     for (int i = 0; i < 60 && find.byType(HomeShell).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
     await tester.pump(const Duration(milliseconds: 100));
 
-    for (final String tab in <String>['Simulator', 'Build guide', 'Firmware', 'Team']) {
+    for (final String tab in <String>[
+      'Simulator',
+      'Build guide',
+      'Firmware',
+      'Team',
+    ]) {
       if (tab != 'Simulator') {
         await tester.tap(find.widgetWithText(SkyTab, tab));
         await tester.pump(const Duration(milliseconds: 300));
@@ -75,9 +82,11 @@ void main() {
         final RenderBox b = e.renderObject! as RenderBox;
         if (!b.hasSize) continue;
         final Offset o = b.localToGlobal(Offset.zero);
-        rows.add('${describe(e.widget)} y=${o.dy.toStringAsFixed(1)} '
-            'x=${o.dx.toStringAsFixed(1)} w=${b.size.width.toStringAsFixed(1)} '
-            'h=${b.size.height.toStringAsFixed(1)}');
+        rows.add(
+          '${describe(e.widget)} y=${o.dy.toStringAsFixed(1)} '
+          'x=${o.dx.toStringAsFixed(1)} w=${b.size.width.toStringAsFixed(1)} '
+          'h=${b.size.height.toStringAsFixed(1)}',
+        );
       }
       // ignore: avoid_print
       print('\nINV $tab (${rows.length})\n${rows.join('\n')}');

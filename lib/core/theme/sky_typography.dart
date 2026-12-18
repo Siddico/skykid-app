@@ -12,6 +12,10 @@ abstract final class SkyTypography {
   static const String sansFamily = 'IBMPlexSans';
   static const String monoFamily = 'IBMPlexMono';
 
+  /// IBM Plex Sans Arabic carries the Arabic wordmark in the splash. It ships
+  /// with the app so the name never falls back to a system font.
+  static const String arabicFamily = 'IBMPlexSansArabic';
+
   static TextStyle hand({
     double? fontSize,
     Color? color,

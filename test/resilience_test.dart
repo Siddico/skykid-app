@@ -57,8 +57,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
       SkykidApp(
+        showSplash: false,
         repository: _Repo(content),
-        clockStart: DateTime.fromMillisecondsSinceEpoch(1766053200000, isUtc: true),
+        clockStart: DateTime.fromMillisecondsSinceEpoch(
+          1766053200000,
+          isUtc: true,
+        ),
         frozenClock: true,
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       ),
@@ -99,8 +103,9 @@ void main() {
     );
   });
 
-  testWidgets('an Arabic platform locale keeps the layout LTR',
-      (WidgetTester tester) async {
+  testWidgets('an Arabic platform locale keeps the layout LTR', (
+    WidgetTester tester,
+  ) async {
     await pumpAt(tester, const Size(390, 844), locale: const Locale('ar'));
     expect(tester.takeException(), isNull);
     final BuildContext ctx = tester.element(find.byType(SkyTabBar));

@@ -56,6 +56,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SkykidApp(
+        showSplash: false,
         repository: _PreloadedRepository(content),
         clockStart: DateTime.utc(2026, 12, 18, 20),
         frozenClock: true,
@@ -67,8 +68,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  testWidgets('every control the site exposes exists in the app',
-      (WidgetTester tester) async {
+  testWidgets('every control the site exposes exists in the app', (
+    WidgetTester tester,
+  ) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await boot(tester);
 
@@ -80,7 +82,10 @@ void main() {
     expect(find.byType(ObjectChip), findsNWidgets(11));
     expect(find.widgetWithText(SkyChip, SkyStrings.connect), findsOneWidget);
     expect(find.widgetWithText(SkyChip, SkyStrings.go), findsOneWidget);
-    expect(find.widgetWithText(SkyChip, SkyStrings.useMyLocation), findsOneWidget);
+    expect(
+      find.widgetWithText(SkyChip, SkyStrings.useMyLocation),
+      findsOneWidget,
+    );
     expect(find.text(SkyStrings.keepTracking), findsOneWidget);
 
     // The sketch icon toggles the connection exactly like the Connect pill.
@@ -114,8 +119,9 @@ void main() {
     );
     // A node in the first column: the graph scrolls horizontally, so a node
     // further right would be off screen at this width.
-    final BuildRole first =
-        roles.firstWhere((BuildRole r) => !r.isRoot && r.groupIndex == 0);
+    final BuildRole first = roles.firstWhere(
+      (BuildRole r) => !r.isRoot && r.groupIndex == 0,
+    );
     await tester.tap(
       find.bySemanticsLabel(RegExp(RegExp.escape(first.shortLabel))),
     );
@@ -125,19 +131,22 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Firmware and Team add no controls the site does not have',
-      (WidgetTester tester) async {
+  testWidgets('Firmware and Team add no controls the site does not have', (
+    WidgetTester tester,
+  ) async {
     await boot(tester);
     for (final String tab in <String>['Firmware', 'Team']) {
       await tester.tap(find.widgetWithText(SkyTab, tab));
       await tester.pump(const Duration(milliseconds: 300));
       final int extra = find
-          .byWidgetPredicate((Widget w) =>
-              w is GestureDetector &&
-              w.onTap != null &&
-              w is! ObjectChip)
+          .byWidgetPredicate(
+            (Widget w) =>
+                w is GestureDetector && w.onTap != null && w is! ObjectChip,
+          )
           .evaluate()
-          .where((Element e) => e.findAncestorWidgetOfExactType<SkyTab>() == null)
+          .where(
+            (Element e) => e.findAncestorWidgetOfExactType<SkyTab>() == null,
+          )
           .length;
       // Firmware has the copy button the app adds; Team has none.
       expect(extra, tab == 'Firmware' ? 1 : 0, reason: tab);

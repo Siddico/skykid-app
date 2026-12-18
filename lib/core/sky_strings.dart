@@ -1,10 +1,18 @@
 /// Every user-visible string that is not part of the fetched content.
 ///
-/// The copy is taken verbatim from the Skykid site. Two runtime messages are
+/// The copy is taken verbatim from the project site. Two runtime messages are
 /// adapted for a native client: the browser-only wording ("in this browser")
 /// becomes "on this device".
+///
+/// The app is called Thuraya; the site and the repository keep the Skykid name.
 abstract final class SkyStrings {
-  static const String appTitle = 'Skykid – smart motorized telescope';
+  /// The name on the launcher, the title bar and the splash.
+  static const String brandName = 'Thuraya';
+
+  /// The Arabic name the brand comes from: الثريا, the Pleiades.
+  static const String brandNameArabic = 'ثريا';
+
+  static const String appTitle = '$brandName – smart motorized telescope';
   static const String appDescription =
       'A two-axis alt-azimuth telescope on a tripod, driven by two geared '
       'stepper motors and an ESP32. Pick an object on your phone, and the '
@@ -39,14 +47,15 @@ abstract final class SkyStrings {
   static const String clock600 = '×600';
   static const String belowHorizonShort = 'down';
   static const String goOn = 'GO ON';
-  static const String skykidLogoLight = 'SKY';
-  static const String skykidLogoDark = 'KID.';
+  // The label on the drawn phone screen, split into its two weights.
+  static const String stageLogoLight = 'THU';
+  static const String stageLogoDark = 'RAYA.';
   static const String readoutAzimuth = 'AZIMUTH';
   static const String readoutAltitude = 'ALTITUDE';
   static const String readoutTarget = 'TARGET';
   static const String targetNone = 'NONE';
   static const String stageLabel =
-      'Interactive design sketch of the Skykid telescope, mount and phone app';
+      'Interactive design sketch of the Thuraya telescope, mount and phone app';
   static const String bluetoothToggle = 'Toggle Bluetooth connection';
   static const String goToSelected = 'Go to selected object';
   static const String projectPlanLabel = 'Skykid project plan';

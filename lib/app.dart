@@ -10,6 +10,7 @@ import 'data/repositories/skykid_repository.dart';
 import 'features/build_guide/viewmodel/build_guide_viewmodel.dart';
 import 'features/firmware/viewmodel/firmware_viewmodel.dart';
 import 'features/shell/view/home_shell.dart';
+import 'features/splash/view/splash_gate.dart';
 import 'features/shell/viewmodel/app_viewmodel.dart';
 import 'features/simulator/model/device_location.dart';
 import 'features/simulator/viewmodel/simulator_viewmodel.dart';
@@ -23,6 +24,7 @@ class SkykidApp extends StatelessWidget {
     this.clockStart,
     this.frozenClock = false,
     this.themeMode = ThemeMode.light,
+    this.showSplash = true,
   });
 
   final SkykidRepository repository;
@@ -39,6 +41,10 @@ class SkykidApp extends StatelessWidget {
   /// the app opens light; tests pass [ThemeMode.dark] to cover the dark theme.
   final ThemeMode themeMode;
 
+  /// Plays the animated splash on top of the app before handing over. Widget
+  /// and golden tests pass false so they start on the content.
+  final bool showSplash;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AppViewModel>(
@@ -54,10 +60,13 @@ class SkykidApp extends StatelessWidget {
             theme: SkyTheme.light(),
             darkTheme: SkyTheme.dark(),
             themeMode: app.themeMode,
-            home: _ContentGate(
-              repository: repository,
-              clockStart: clockStart,
-              frozenClock: frozenClock,
+            home: SplashGate(
+              enabled: showSplash,
+              child: _ContentGate(
+                repository: repository,
+                clockStart: clockStart,
+                frozenClock: frozenClock,
+              ),
             ),
           );
         },

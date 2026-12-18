@@ -58,6 +58,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SkykidApp(
+        showSplash: false,
         repository: _Repo(content),
         clockStart: DateTime.utc(2026, 12, 18, 20),
       ),
@@ -68,7 +69,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   }
 
-  SimulatorViewModel sim(WidgetTester tester) => Provider.of<SimulatorViewModel>(
+  SimulatorViewModel sim(WidgetTester tester) =>
+      Provider.of<SimulatorViewModel>(
         tester.element(find.byType(SimulatorView)),
         listen: false,
       );
@@ -87,12 +89,14 @@ void main() {
     return 0;
   }
 
-  testWidgets('The whole page scrolls, header included',
-      (WidgetTester tester) async {
+  testWidgets('The whole page scrolls, header included', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final Finder page = find
         .byWidgetPredicate(
-          (Widget w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          (Widget w) =>
+              w is Scrollable && w.axisDirection == AxisDirection.down,
         )
         .first;
     final ScrollableState state = tester.state<ScrollableState>(page);
@@ -105,15 +109,14 @@ void main() {
     expect(tester.getTopLeft(title).dy, lessThan(before));
   });
 
-  testWidgets('Rapid repeated Connect taps stay consistent',
-      (WidgetTester tester) async {
+  testWidgets('Rapid repeated Connect taps stay consistent', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final SimulatorViewModel vm = sim(tester);
     for (int i = 0; i < 5; i++) {
       await tester.tap(
-        find
-            .text(i.isEven ? SkyStrings.connect : SkyStrings.connected)
-            .first,
+        find.text(i.isEven ? SkyStrings.connect : SkyStrings.connected).first,
       );
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -133,8 +136,9 @@ void main() {
     expect(vm.status, SkyStrings.statusConnect);
   });
 
-  testWidgets('An object under the horizon cannot be picked',
-      (WidgetTester tester) async {
+  testWidgets('An object under the horizon cannot be picked', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final SimulatorViewModel vm = sim(tester);
     vm.toggleConnection();
@@ -153,8 +157,9 @@ void main() {
     expect(vm.selectedIndex, before, reason: 'a disabled chip does not select');
   });
 
-  testWidgets('Changing the clock speed mid-slew still settles the mount',
-      (WidgetTester tester) async {
+  testWidgets('Changing the clock speed mid-slew still settles the mount', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final SimulatorViewModel vm = sim(tester);
     vm.toggleConnection();
@@ -171,8 +176,9 @@ void main() {
     expect(vm.status, SkyStrings.statusTracking(vm.target!.name));
   });
 
-  testWidgets('Rotating the screen mid-slew keeps the pointing state',
-      (WidgetTester tester) async {
+  testWidgets('Rotating the screen mid-slew keeps the pointing state', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final SimulatorViewModel vm = sim(tester);
     vm.toggleConnection();
@@ -191,8 +197,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Backgrounding and returning keeps the session',
-      (WidgetTester tester) async {
+  testWidgets('Backgrounding and returning keeps the session', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester);
     final SimulatorViewModel vm = sim(tester);
     vm.toggleConnection();

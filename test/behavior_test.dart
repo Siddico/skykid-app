@@ -30,6 +30,7 @@ Future<void> pumpApp(WidgetTester tester, SkykidContent content) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     SkykidApp(
+      showSplash: false,
       repository: _PreloadedRepository(content),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     ),
@@ -45,15 +46,16 @@ Future<void> pumpApp(WidgetTester tester, SkykidContent content) async {
   expect(find.byType(HomeShell), findsOneWidget);
 }
 
-SimulatorViewModel simulator(WidgetTester tester) => Provider.of<SimulatorViewModel>(
+SimulatorViewModel simulator(WidgetTester tester) =>
+    Provider.of<SimulatorViewModel>(
       tester.element(find.byType(SimulatorView)),
       listen: false,
     );
 
 AppViewModel shell(WidgetTester tester) => Provider.of<AppViewModel>(
-      tester.element(find.byType(HomeShell)),
-      listen: false,
-    );
+  tester.element(find.byType(HomeShell)),
+  listen: false,
+);
 
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text).first);
@@ -86,7 +88,9 @@ void main() {
     content = await const SkykidRepository().loadContent();
   });
 
-  testWidgets('Connect chip toggles the connection', (WidgetTester tester) async {
+  testWidgets('Connect chip toggles the connection', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester, content);
     final SimulatorViewModel vm = simulator(tester);
 
@@ -104,8 +108,9 @@ void main() {
     expect(find.text('Connect'), findsOneWidget);
   });
 
-  testWidgets('Picking a target selects it and enables Go',
-      (WidgetTester tester) async {
+  testWidgets('Picking a target selects it and enables Go', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester, content);
     final SimulatorViewModel vm = simulator(tester);
 
@@ -121,8 +126,9 @@ void main() {
     expect(vm.selectedObject.name, 'Vega');
   });
 
-  testWidgets('Go slews the mount and then tracks the target',
-      (WidgetTester tester) async {
+  testWidgets('Go slews the mount and then tracks the target', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester, content);
     final SimulatorViewModel vm = simulator(tester);
 
@@ -148,8 +154,9 @@ void main() {
     expect(vm.altitude, isNot(closeTo(startAltitude, 0.001)));
   });
 
-  testWidgets('Clock speed scales the simulated time',
-      (WidgetTester tester) async {
+  testWidgets('Clock speed scales the simulated time', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester, content);
     final SimulatorViewModel vm = simulator(tester);
 
@@ -206,8 +213,9 @@ void main() {
     }
   });
 
-  testWidgets('The app opens light whatever the system appearance is',
-      (WidgetTester tester) async {
+  testWidgets('The app opens light whatever the system appearance is', (
+    WidgetTester tester,
+  ) async {
     // The site has no appearance toggle and reads light on this phone, so the
     // app always opens light; it does not follow the system appearance.
     await pumpApp(tester, content);
@@ -224,12 +232,14 @@ void main() {
     expect(
       Theme.of(tester.element(find.byType(HomeShell))).brightness,
       Brightness.light,
-      reason: 'a phone in dark mode still opens the app in the site light theme',
+      reason:
+          'a phone in dark mode still opens the app in the site light theme',
     );
   });
 
-  testWidgets('Back returns to the first tab before leaving the app',
-      (WidgetTester tester) async {
+  testWidgets('Back returns to the first tab before leaving the app', (
+    WidgetTester tester,
+  ) async {
     await pumpApp(tester, content);
 
     await tester.tap(find.widgetWithText(SkyTab, 'Firmware'));

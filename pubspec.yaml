@@ -1,5 +1,5 @@
 name: skykid_app
-description: "Skykid – a native Flutter companion app for the Skykid smart motorized telescope."
+description: "Thuraya – a native Flutter companion app for the Skykid smart motorized telescope."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -22,6 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/brand/
     - assets/data/
     - assets/stage/
     - assets/build/
@@ -38,3 +39,8 @@ flutter:
     - family: IBMPlexMono
       fonts:
         - asset: google_fonts/IBMPlexMono-Regular.ttf
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: google_fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: google_fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600

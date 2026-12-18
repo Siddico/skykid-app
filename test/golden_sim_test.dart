@@ -12,8 +12,10 @@ import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
 
 /// The instant both the site capture and these goldens are frozen at.
-final DateTime kCaptureInstant =
-    DateTime.fromMillisecondsSinceEpoch(1766053200000, isUtc: true);
+final DateTime kCaptureInstant = DateTime.fromMillisecondsSinceEpoch(
+  1766053200000,
+  isUtc: true,
+);
 
 class _PreloadedRepository extends SkykidRepository {
   const _PreloadedRepository(this.content);
@@ -54,9 +56,9 @@ Future<void> _settleImages(WidgetTester tester) async {
 }
 
 SimulatorViewModel _sim(WidgetTester tester) => Provider.of<SimulatorViewModel>(
-      tester.element(find.byType(SimulatorView)),
-      listen: false,
-    );
+  tester.element(find.byType(SimulatorView)),
+  listen: false,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -90,8 +92,17 @@ void main() {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = size * 2;
       addTearDown(tester.view.reset);
+      // The stage's entrance is a brand flourish, not part of what these
+      // goldens compare: with motion turned off it opens settled, so the
+      // captured instant is the same one the site was captured at.
+      tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await tester.pumpWidget(
         SkykidApp(
+          showSplash: false,
           repository: _PreloadedRepository(content),
           clockStart: kCaptureInstant,
           frozenClock: true,
@@ -160,9 +171,11 @@ void main() {
       }
       await _settleImages(tester);
       // ignore: avoid_print
-      print('GO $tag az=${_sim(tester).azimuth.toStringAsFixed(2)} '
-          'alt=${_sim(tester).altitude.toStringAsFixed(2)} '
-          'target=${_sim(tester).target?.name} status=${_sim(tester).status}');
+      print(
+        'GO $tag az=${_sim(tester).azimuth.toStringAsFixed(2)} '
+        'alt=${_sim(tester).altitude.toStringAsFixed(2)} '
+        'target=${_sim(tester).target?.name} status=${_sim(tester).status}',
+      );
       await expectLater(
         find.byType(SkykidApp),
         matchesGoldenFile('goldens/sim_c_$tag.png'),

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The window colour before the first Flutter frame. The brand moment is the
+     animated splash inside the app, so this stays a plain dark field and there
+     is nothing to cut away from. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/skykid_bg" />
-    <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@drawable/splash_mark" />
-    </item>
+    <item android:drawable="@color/launch_bg" />
 </layer-list>
