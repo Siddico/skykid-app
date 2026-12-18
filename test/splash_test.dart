@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
 import 'package:skykid_app/features/splash/view/splash_gate.dart';
+import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 import 'package:skykid_app/features/splash/view/thuraya_splash.dart';
 
 /// The splash is the brand film, played as delivered. These tests hold it to
@@ -33,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.byType(ThurayaSplash), findsNothing);
-    expect(find.text('Simulator'), findsOneWidget);
+    expect(find.byType(SimulatorView), findsOneWidget);
   });
 
   testWidgets('the splash fits a phone, a tablet and a desktop window', (

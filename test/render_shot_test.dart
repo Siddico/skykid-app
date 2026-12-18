@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
+import 'package:skykid_app/data/models/skykid_content.dart';
+import 'package:skykid_app/data/repositories/skykid_repository.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, List<String>> families = <String, List<String>>{
@@ -25,8 +27,25 @@ Future<void> _loadFonts() async {
   }
 }
 
+// The bundled content is read once, outside the per-test fake clock: reading
+// assets from disk needs real I/O, which a second test in the same file would
+// otherwise wait on forever.
+class _PreloadedRepository extends SkykidRepository {
+  const _PreloadedRepository(this.content);
+
+  final SkykidContent content;
+
+  @override
+  Future<SkykidContent> loadContent() async => content;
+}
+
 void main() {
-  setUpAll(_loadFonts);
+  late SkykidContent content;
+
+  setUpAll(() async {
+    await _loadFonts();
+    content = await const SkykidRepository().loadContent();
+  });
 
   for (final String theme in <String>['dark', 'light', 'initial', 'saturngo']) {
     testWidgets('shot 360x800@1.6 $theme', (WidgetTester tester) async {
@@ -37,6 +56,7 @@ void main() {
       await tester.pumpWidget(
         SkykidApp(
           showSplash: false,
+          repository: _PreloadedRepository(content),
           clockStart: DateTime.utc(2026, 12, 18, 20),
           themeMode: theme == 'dark' ? ThemeMode.dark : ThemeMode.light,
         ),

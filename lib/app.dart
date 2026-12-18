@@ -1,22 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
 
 import 'core/sky_strings.dart';
 import 'core/theme/sky_colors.dart';
 import 'core/theme/sky_theme.dart';
 import 'data/models/skykid_content.dart';
 import 'data/repositories/skykid_repository.dart';
-import 'features/build_guide/viewmodel/build_guide_viewmodel.dart';
-import 'features/firmware/viewmodel/firmware_viewmodel.dart';
 import 'features/shell/view/home_shell.dart';
-import 'features/splash/view/splash_gate.dart';
-import 'features/shell/viewmodel/app_viewmodel.dart';
 import 'features/simulator/model/device_location.dart';
 import 'features/simulator/viewmodel/simulator_viewmodel.dart';
-import 'features/team/viewmodel/team_viewmodel.dart';
+import 'features/splash/view/splash_gate.dart';
 
-/// Root widget. Owns the repository and the appearance state.
+/// Root widget. Owns the repository and the appearance the app opens in.
 class SkykidApp extends StatelessWidget {
   const SkykidApp({
     super.key,
@@ -47,35 +42,28 @@ class SkykidApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AppViewModel>(
-      create: (_) => AppViewModel(initialTheme: themeMode),
-      child: Consumer<AppViewModel>(
-        builder: (BuildContext context, AppViewModel app, Widget? child) {
-          return MaterialApp(
-            title: SkyStrings.appTitle,
-            // The content is English only: keep the layout LTR even when the
-            // phone is set to Arabic, and keep the system text scale.
-            locale: const Locale('en'),
-            debugShowCheckedModeBanner: false,
-            theme: SkyTheme.light(),
-            darkTheme: SkyTheme.dark(),
-            themeMode: app.themeMode,
-            home: SplashGate(
-              enabled: showSplash,
-              child: _ContentGate(
-                repository: repository,
-                clockStart: clockStart,
-                frozenClock: frozenClock,
-              ),
-            ),
-          );
-        },
+    return MaterialApp(
+      title: SkyStrings.appTitle,
+      // The content is English only: keep the layout LTR even when the phone
+      // is set to Arabic, and keep the system text scale.
+      locale: const Locale('en'),
+      debugShowCheckedModeBanner: false,
+      theme: SkyTheme.light(),
+      darkTheme: SkyTheme.dark(),
+      themeMode: themeMode,
+      home: SplashGate(
+        enabled: showSplash,
+        child: _ContentGate(
+          repository: repository,
+          clockStart: clockStart,
+          frozenClock: frozenClock,
+        ),
       ),
     );
   }
 }
 
-/// Loads the bundled content once, then provides every view model.
+/// Loads the bundled content once, then provides the simulator view model.
 class _ContentGate extends StatefulWidget {
   const _ContentGate({
     required this.repository,
@@ -106,27 +94,13 @@ class _ContentGateState extends State<_ContentGate> {
             child: const SizedBox.expand(),
           );
         }
-        return MultiProvider(
-          providers: <SingleChildWidget>[
-            Provider<SkykidContent>.value(value: content),
-            ChangeNotifierProvider<SimulatorViewModel>(
-              create: (_) => SimulatorViewModel(
-                objects: content.skyObjects,
-                locationResolver: DeviceLocation.resolve,
-                clockStart: widget.clockStart,
-                frozenClock: widget.frozenClock,
-              ),
-            ),
-            ChangeNotifierProvider<BuildGuideViewModel>(
-              create: (_) => BuildGuideViewModel(roles: content.roles),
-            ),
-            ChangeNotifierProvider<FirmwareViewModel>(
-              create: (_) => FirmwareViewModel(code: content.firmware.code),
-            ),
-            ChangeNotifierProvider<TeamViewModel>(
-              create: (_) => TeamViewModel(members: content.teamMembers),
-            ),
-          ],
+        return ChangeNotifierProvider<SimulatorViewModel>(
+          create: (_) => SimulatorViewModel(
+            objects: content.skyObjects,
+            locationResolver: DeviceLocation.resolve,
+            clockStart: widget.clockStart,
+            frozenClock: widget.frozenClock,
+          ),
           child: const HomeShell(),
         );
       },

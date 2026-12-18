@@ -12,21 +12,17 @@ abstract final class SkyStrings {
   /// The Arabic name the brand comes from: الثريا, the Pleiades.
   static const String brandNameArabic = 'ثريا';
 
-  static const String appTitle = '$brandName – smart motorized telescope';
+  /// The app's title, written here once: the header, the task switcher and the
+  /// page title all read this value, so the final wording is a one-line change.
+  static const String appTitle = 'Thuraya Smart';
+
   static const String appDescription =
       'A two-axis alt-azimuth telescope on a tripod, driven by two geared '
       'stepper motors and an ESP32. Pick an object on your phone, and the '
       'mount slews to it and keeps it centered. The simulator below runs the '
       'real pointing math.';
 
-  static const List<String> tabLabels = <String>[
-    'Simulator',
-    'Build guide',
-    'Firmware',
-    'Team',
-  ];
-
-  // Simulator tab.
+  // Simulator.
   static const String simulatorHint =
       'Tap the Bluetooth icon to connect, pick an object, then tap the button '
       'on the phone. The tube and base dot move as the motors would.';
@@ -59,7 +55,6 @@ abstract final class SkyStrings {
       'Interactive design sketch of the Thuraya telescope, mount and phone app';
   static const String bluetoothToggle = 'Toggle Bluetooth connection';
   static const String goToSelected = 'Go to selected object';
-  static const String projectPlanLabel = 'Skykid project plan';
   static const String readoutUnknown = '–';
 
   // Simulator status line.
@@ -73,22 +68,24 @@ abstract final class SkyStrings {
       'Pointed at $name. Tracking is off.';
   static String statusHasSet(String name) =>
       '$name has set. Choose another object.';
+
+  // Location. Every failure names the way out, and the action beside it opens
+  // the screen that fixes it, so the user is never left on a dead end.
   static const String statusLocationUnavailable =
       'Location is not available on this device. Type latitude and longitude.';
-  static const String statusLocationBlocked =
-      'Location was blocked. Type latitude and longitude instead.';
-
-  // Build guide tab.
-  static const String buildGuideTitle = 'Build guide';
-  static const String buildGuideSubtitle =
-      'Pick a part of the project to open its plan.';
-  static const String whatToBuild = 'What to build';
-  static const String doneWhen = 'Done when';
-
-  // Firmware tab.
-  static const String copy = 'Copy';
-  static const String copied = 'Copied';
-
-  // Theme toggle.
-  static const String toggleTheme = 'Toggle light or dark appearance';
+  static const String statusLocationDenied =
+      'Location permission was declined. Try again, or type latitude and '
+      'longitude.';
+  static const String statusLocationDeniedForever =
+      'Location permission is off for this app. Open the app settings to turn '
+      'it on, or type latitude and longitude.';
+  static const String statusLocationServiceOff =
+      'Location is turned off on this device. Open the location settings to '
+      'turn it on, or type latitude and longitude.';
+  static const String statusLocationNoFix =
+      'No location came back in time. Try again, or type latitude and '
+      'longitude.';
+  static const String openAppSettings = 'Open app settings';
+  static const String openLocationSettings = 'Open location settings';
+  static const String tryAgain = 'Try again';
 }

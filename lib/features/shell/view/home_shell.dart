@@ -1,43 +1,24 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../../../core/theme/sky_colors.dart';
 import '../../../core/theme/sky_typography.dart';
-import '../../build_guide/view/build_guide_view.dart';
-import '../../firmware/view/firmware_view.dart';
 import '../../simulator/view/simulator_view.dart';
-import '../../team/view/team_view.dart';
-import '../viewmodel/app_viewmodel.dart';
 import 'widgets/page_header.dart';
-import 'widgets/sky_tab_bar.dart';
 
-/// Page frame: header, tab bar and the four tab bodies.
-class HomeShell extends StatefulWidget {
+/// Page frame: the header and the simulator, in one scrolling document.
+class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  @override
   Widget build(BuildContext context) {
-    final AppViewModel app = context.watch<AppViewModel>();
     final SkyColors sky = context.sky;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final double titleSize =
         (MediaQuery.sizeOf(context).width * SkyTypography.h1ViewportFactor)
             .clamp(SkyTypography.h1Min, SkyTypography.h1Max);
 
-    return PopScope(
-      canPop: app.selectedTab == 0,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop) {
-          app.selectTab(0);
-        }
-      },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
@@ -48,34 +29,19 @@ class _HomeShellState extends State<HomeShell> {
       ),
       child: Scaffold(
         backgroundColor: sky.bg,
-        // One document, like the site: the header and the tabs scroll away
-        // with the section instead of staying pinned above it.
+        // One document, like the site: the header scrolls away with the
+        // simulator instead of staying pinned above it.
         body: SafeArea(
           child: SingleChildScrollView(
             child: Column(
               children: <Widget>[
                 PageHeader(titleSize: titleSize),
-                SkyTabBar(selectedIndex: app.selectedTab, onTap: app.selectTab),
-                _tabBody(app.selectedTab),
+                const SimulatorView(),
               ],
             ),
           ),
         ),
-        ),
       ),
     );
-  }
-
-  Widget _tabBody(int index) {
-    switch (index) {
-      case 0:
-        return const SimulatorView();
-      case 1:
-        return const BuildGuideView();
-      case 2:
-        return const FirmwareView();
-      default:
-        return const TeamView();
-    }
   }
 }

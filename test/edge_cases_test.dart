@@ -9,6 +9,7 @@ import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
 import 'package:skykid_app/features/simulator/model/astronomy.dart';
+import 'package:skykid_app/features/simulator/model/device_location.dart';
 import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
 
@@ -92,7 +93,9 @@ void main() {
   testWidgets('The whole page scrolls, header included', (
     WidgetTester tester,
   ) async {
-    await pumpApp(tester);
+    // A small phone: the page is taller than the screen, so the header has to
+    // scroll away with the simulator instead of staying pinned.
+    await pumpApp(tester, size: const Size(320, 640));
     final Finder page = find
         .byWidgetPredicate(
           (Widget w) =>
@@ -224,14 +227,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('A denied location falls back to typed coordinates', () async {
+  test('A denied location keeps the typed coordinates and offers a retry',
+      () async {
     final SimulatorViewModel vm = SimulatorViewModel(
       objects: content.skyObjects,
-      locationResolver: () async => null,
+      locationResolver: () async =>
+          const LocationUnavailable(LocationFailure.denied),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     );
     await vm.useMyLocation();
-    expect(vm.status, SkyStrings.statusLocationBlocked);
+    expect(vm.status, SkyStrings.statusLocationDenied);
+    expect(vm.locationAction, LocationAction.retry);
     expect(vm.latitude, 45);
   });
 
@@ -242,18 +248,21 @@ void main() {
     );
     await vm.useMyLocation();
     expect(vm.status, SkyStrings.statusLocationUnavailable);
+    expect(vm.locationAction, isNull);
   });
 
   test('A granted location updates both coordinates', () async {
     final SimulatorViewModel vm = SimulatorViewModel(
       objects: content.skyObjects,
-      locationResolver: () async =>
-          const GeoPoint(latitude: 30.1, longitude: 31.4),
+      locationResolver: () async => const LocationFix(
+        GeoPoint(latitude: 30.1, longitude: 31.4),
+      ),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     );
     await vm.useMyLocation();
     expect(vm.latitude, 30.1);
     expect(vm.longitude, 31.4);
+    expect(vm.locationAction, isNull);
   });
 
   test('The pointing maths matches the site for a fixed star', () {

@@ -5,9 +5,13 @@ import 'package:flutter/foundation.dart';
 import '../../../core/sky_strings.dart';
 import '../../../data/models/sky_object.dart';
 import '../model/astronomy.dart';
+import '../model/device_location.dart';
 
-/// Resolves the device position, or null when it is unavailable.
-typedef LocationResolver = Future<GeoPoint?> Function();
+/// Reads the device position, or says why it could not.
+typedef LocationResolver = Future<LocationOutcome> Function();
+
+/// The one action that moves a failed location attempt forward.
+enum LocationAction { retry, openAppSettings, openLocationSettings }
 
 /// Owns every piece of simulator state and the pointing loop.
 ///
@@ -52,6 +56,7 @@ class SimulatorViewModel extends ChangeNotifier {
   AltAz? _frozen;
   double _secondsSinceListRefresh = 0;
   String _status = SkyStrings.statusConnect;
+  LocationAction? _locationAction;
   late List<double> _objectAltitudes;
 
   List<double> get objectAltitudes => _objectAltitudes;
@@ -67,6 +72,10 @@ class SimulatorViewModel extends ChangeNotifier {
   double get clockSpeed => _speed;
   String get status => _status;
   bool get statusOk => _statusOk;
+
+  /// Set when the last location attempt failed: the screen shows one chip that
+  /// carries out this action, so the message is never a dead end.
+  LocationAction? get locationAction => _locationAction;
   SkyObject? get target => _target;
   String get targetShortName => _target?.shortName ?? '';
 
@@ -195,19 +204,48 @@ class SimulatorViewModel extends ChangeNotifier {
     final LocationResolver? resolver = locationResolver;
     if (resolver == null) {
       _setStatus(SkyStrings.statusLocationUnavailable, ok: false);
+      _locationAction = null;
       notifyListeners();
       return;
     }
-    final GeoPoint? point = await resolver();
-    if (point == null) {
-      _setStatus(SkyStrings.statusLocationBlocked, ok: false);
-    } else {
-      _latitude = point.latitude;
-      _longitude = point.longitude;
-      _objectAltitudes = _measureAltitudes();
-      _refreshStatus();
+    final LocationOutcome outcome = await resolver();
+    switch (outcome) {
+      case LocationFix(:final GeoPoint point):
+        _latitude = point.latitude;
+        _longitude = point.longitude;
+        _objectAltitudes = _measureAltitudes();
+        _locationAction = null;
+        _refreshStatus();
+      case LocationUnavailable(:final LocationFailure reason):
+        _setStatus(_locationMessage(reason), ok: false);
+        _locationAction = _locationNextStep(reason);
     }
     notifyListeners();
+  }
+
+  static String _locationMessage(LocationFailure reason) {
+    switch (reason) {
+      case LocationFailure.deniedForever:
+        return SkyStrings.statusLocationDeniedForever;
+      case LocationFailure.serviceDisabled:
+        return SkyStrings.statusLocationServiceOff;
+      case LocationFailure.denied:
+        return SkyStrings.statusLocationDenied;
+      case LocationFailure.noFix:
+        return SkyStrings.statusLocationNoFix;
+    }
+  }
+
+  static LocationAction _locationNextStep(LocationFailure reason) {
+    switch (reason) {
+      case LocationFailure.deniedForever:
+        return LocationAction.openAppSettings;
+      case LocationFailure.serviceDisabled:
+        return LocationAction.openLocationSettings;
+      case LocationFailure.denied:
+      case LocationFailure.noFix:
+        return LocationAction.retry;
+    }
   }
 
   /// Recomputes the status line the way the site's `upd()` does.

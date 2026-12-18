@@ -9,7 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
-import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
+import 'package:skykid_app/data/models/skykid_content.dart';
+import 'package:skykid_app/data/repositories/skykid_repository.dart';
 
 /// Regenerates the README screenshots and the hero frames in `docs/`.
 /// Run with `flutter test test/docs_shots_test.dart`; tagged `golden` so CI
@@ -62,8 +63,22 @@ Future<void> _settleImages(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 20));
 }
 
+class _PreloadedRepository extends SkykidRepository {
+  const _PreloadedRepository(this.content);
+
+  final SkykidContent content;
+
+  @override
+  Future<SkykidContent> loadContent() async => content;
+}
+
 void main() {
-  setUpAll(_loadFonts);
+  late SkykidContent content;
+
+  setUpAll(() async {
+    await _loadFonts();
+    content = await const SkykidRepository().loadContent();
+  });
 
   Future<void> boot(WidgetTester tester, Size size) async {
     tester.view.devicePixelRatio = 1;
@@ -79,6 +94,7 @@ void main() {
         key: kShotRoot,
         child: SkykidApp(
           showSplash: false,
+          repository: _PreloadedRepository(content),
           clockStart: DateTime.utc(2026, 12, 18, 20),
         ),
       ),
@@ -86,16 +102,6 @@ void main() {
     for (int i = 0; i < 60 && find.text('Connect').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    await _settleImages(tester);
-  }
-
-  Future<void> openTab(WidgetTester tester, String label) async {
-    // The page scrolls as one document, so the tab bar can be off-screen
-    // after the simulator controls were scrolled into view.
-    await tester.ensureVisible(find.widgetWithText(SkyTab, label));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(SkyTab, label));
-    await tester.pump(const Duration(milliseconds: 400));
     await _settleImages(tester);
   }
 
@@ -114,26 +120,14 @@ void main() {
     }
     await _settleImages(tester);
     await _shot(tester, 'docs/screenshots/simulator-phone.png');
-
-    await openTab(tester, 'Build guide');
-    await _shot(tester, 'docs/screenshots/build-guide-phone.png');
-    await openTab(tester, 'Firmware');
-    await _shot(tester, 'docs/screenshots/firmware-phone.png');
   });
 
-  for (final (String name, String? tab) in <(String, String?)>[
-    ('simulator-desktop', null),
-    ('build-guide-desktop', 'Build guide'),
-    ('team-desktop', 'Team'),
-  ]) {
-    testWidgets('README screenshot $name', (WidgetTester tester) async {
-      await boot(tester, const Size(1280, 800));
-      if (tab != null) {
-        await openTab(tester, tab);
-      }
-      await _shot(tester, 'docs/screenshots/$name.png');
-    });
-  }
+  testWidgets('README screenshot simulator-desktop', (
+    WidgetTester tester,
+  ) async {
+    await boot(tester, const Size(1280, 800));
+    await _shot(tester, 'docs/screenshots/simulator-desktop.png');
+  });
 
   for (final (String name, int at) in <(String, int)>[
     ('01', 220),
@@ -149,6 +143,7 @@ void main() {
           key: kShotRoot,
           child: SkykidApp(
             showSplash: false,
+            repository: _PreloadedRepository(content),
             clockStart: DateTime.utc(2026, 12, 18, 20),
           ),
         ),

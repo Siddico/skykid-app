@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
 import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
-import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
+import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 
 class _Repo extends SkykidRepository {
   const _Repo(this.content);
@@ -89,7 +89,7 @@ void main() {
       testWidgets('no overflow $size x$scale', (WidgetTester tester) async {
         await pumpAt(tester, size, textScale: scale);
         expect(tester.takeException(), isNull);
-        expect(find.byType(SkyTabBar), findsOneWidget);
+        expect(find.byType(SimulatorView), findsOneWidget);
       });
     }
   }
@@ -98,7 +98,7 @@ void main() {
     await pumpAt(tester, const Size(390, 844), dark: true);
     expect(tester.takeException(), isNull);
     expect(
-      Theme.of(tester.element(find.byType(SkyTabBar))).brightness,
+      Theme.of(tester.element(find.byType(SimulatorView))).brightness,
       Brightness.dark,
     );
   });
@@ -108,7 +108,7 @@ void main() {
   ) async {
     await pumpAt(tester, const Size(390, 844), locale: const Locale('ar'));
     expect(tester.takeException(), isNull);
-    final BuildContext ctx = tester.element(find.byType(SkyTabBar));
+    final BuildContext ctx = tester.element(find.byType(SimulatorView));
     expect(Directionality.of(ctx), TextDirection.ltr);
   });
 }

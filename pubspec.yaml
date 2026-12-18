@@ -27,7 +27,6 @@ flutter:
     - assets/video/
     - assets/data/
     - assets/stage/
-    - assets/build/
     - google_fonts/
   fonts:
     - family: PatrickHand

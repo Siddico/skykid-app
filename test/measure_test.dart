@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:skykid_app/app.dart';
 import 'package:skykid_app/core/sky_strings.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
-import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
 import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
 import 'package:skykid_app/features/simulator/view/widgets/stage_view.dart';
@@ -65,10 +64,6 @@ void main() {
     out.add(
       'desc   ${r(tester.getRect(find.text(SkyStrings.appDescription)))}',
     );
-    out.add('navbar ${r(tester.getRect(find.byType(SkyTabBar)))}');
-    for (final String t in SkyStrings.tabLabels) {
-      out.add('tab $t ${r(tester.getRect(find.widgetWithText(SkyTab, t)))}');
-    }
     out.add('stage  ${r(tester.getRect(find.byType(StageView)))}');
     out.add('hint   ${r(tester.getRect(find.text(SkyStrings.simulatorHint)))}');
     final Finder chips = find.byType(ObjectChip);

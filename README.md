@@ -15,24 +15,19 @@ repository keep the Skykid name so existing installs and links keep working.
 | --- | --- |
 | ![Brand](docs/brand/brand-sheet.png) | ![Splash](docs/brand/splash-last-frame.png) |
 
-| Simulator | Build guide | Firmware | Team |
-| --- | --- | --- | --- |
-| ![Simulator](docs/screenshots/simulator-phone.png) | ![Build guide](docs/screenshots/build-guide-phone.png) | ![Firmware](docs/screenshots/firmware-phone.png) | ![Team](docs/screenshots/team-desktop.png) |
+| Phone | Desktop |
+| --- | --- |
+| ![Simulator](docs/screenshots/simulator-phone.png) | ![Simulator on a desktop window](docs/screenshots/simulator-desktop.png) |
 
 ## What it does
 
-* **Simulator** — connect to the mount, pick a target, tap Go and watch the tube
-  slew and track. The maths is the real pointing maths: Keplerian elements for
-  the planets, local sidereal time, hour angle and the altitude/azimuth
-  conversion, advanced on a frame ticker with a selectable clock speed
-  (real time, ×60, ×600).
-* **Build guide** — the sixteen-part project plan as a hand-drawn diagram; tap a
-  part to read its "What to build" and "Done when" list.
-* **Firmware** — the reference ESP32 sketch with a copy button.
-* **Team** — the ten people behind the project.
+The app opens straight onto the simulator: connect to the mount, pick a target,
+tap Go and watch the tube slew and track. The maths is the real pointing maths:
+Keplerian elements for the planets, local sidereal time, hour angle and the
+altitude/azimuth conversion, advanced on a frame ticker with a selectable clock
+speed (real time, ×60, ×600).
 
-The app follows the system light/dark appearance and can be toggled from the
-header.
+The app opens light, like the site, and does not follow the system appearance.
 
 ## Brand
 
@@ -44,7 +39,8 @@ Every launcher icon is a LANCZOS downscale of that one file, cropped to its ink.
   full bleed, silent, no controls, no rebuilt animation, and no fade of our own
   at either end.
 * **Name.** Display name Thuraya / ثريا. Android label `Thuraya`, header title
-  `Thuraya – smart motorized telescope`, package id and repo unchanged.
+  `Thuraya Smart` (one string, `SkyStrings.appTitle`), package id and repo
+  unchanged.
 * **Hero.** The simulator stage keeps the site's artwork and coordinates; the
   only change is an entrance that draws it in and settles the tube, ending on
   the exact resting pose so pointing behaviour and readouts are untouched.
@@ -66,50 +62,43 @@ lib/
 │       ├── sky_layout.dart       # spacing, radii and breakpoints from the CSS
 │       └── sky_typography.dart   # Patrick Hand / IBM Plex Sans / IBM Plex Mono
 ├── data/
-│   ├── models/                   # BuildRole, RoleGroup, TeamMember, SkyObject,
-│   │                             # FirmwareDoc, SkykidContent
+│   ├── models/                   # SkyObject, SkykidContent
 │   └── repositories/
 │       └── skykid_repository.dart# reads the bundled JSON, one seam for a future API
 ├── features/
-│   ├── shell/                    # view (header, tab bar, frame) + viewmodel
+│   ├── shell/                    # the page frame: header + simulator
 │   ├── splash/                   # the animated opening screen
-│   ├── simulator/
-│   │   ├── model/                # astronomy.dart (pure maths), device_location.dart
-│   │   ├── viewmodel/            # SimulatorViewModel (all simulator state)
-│   │   └── view/                 # SimulatorView, StageView, SimControls
-│   ├── build_guide/              # view + viewmodel + graph and detail widgets
-│   ├── firmware/                 # view + viewmodel
-│   └── team/                     # view + viewmodel
+│   └── simulator/
+│       ├── model/                # astronomy.dart (pure maths), device_location.dart
+│       ├── viewmodel/            # SimulatorViewModel (all simulator state)
+│       └── view/                 # SimulatorView, StageView, SimControls
 └── widgets/                      # shared, reusable widgets
 assets/
 ├── brand/                        # the mark and lockup, SVG + a 512px icon
-├── data/                         # build_guide.json, team.json, firmware.json,
-│                                 # sky_objects.json
+├── data/                         # sky_objects.json
 ├── stage/                        # the three drawings of the telescope stage
-├── build/                        # the project diagram, light and dark
+├── video/                        # the splash film
 └── google_fonts/                 # bundled typefaces (no network at runtime)
 ```
 
 ## Architecture
 
-**MVVM with `provider`.** Each screen has a view model that owns its state and
+**MVVM with `provider`.** The screen has a view model that owns its state and
 logic; the views only read from it and forward gestures.
 
 * **Model** — immutable data classes plus `SkykidRepository`, which reads
   `assets/data/*.json`. Swapping the repository for an HTTP client is the only
   change needed to load the content from a server later.
-* **ViewModel** — `AppViewModel` (tab, appearance), `SimulatorViewModel`
-  (connection, target, pointing loop, coordinates, status line),
-  `BuildGuideViewModel` (open part), `FirmwareViewModel` (copy feedback),
-  `TeamViewModel` (roster).
-* **View** — `HomeShell` plus one view per tab. No logic in the widgets.
+* **ViewModel** — `SimulatorViewModel`: connection, target, pointing loop,
+  coordinates, the status line and the next step after a location attempt.
+* **View** — `HomeShell` (the page frame) and the simulator's widgets. No logic
+  in the widgets.
 
 `provider` was chosen over Riverpod because the graph is small and linear: the
-shell owns one `AppViewModel`, and the content gate creates the four screen view
-models once the repository resolves. Dependencies are injected through
-`MultiProvider`; there are no global singletons. `SimulatorViewModel` takes its
-location resolver as a constructor argument, so the pointing loop is testable
-without a device.
+content gate loads the bundled content once and creates the simulator view model
+from it; there are no global singletons. `SimulatorViewModel` takes its location
+resolver as a constructor argument, so the pointing loop is testable without a
+device.
 
 ## Design decisions
 
@@ -126,13 +115,6 @@ the azimuth dot travels on the ellipse around (278, 330), the phone overlays sit
 at (885, 362) and (1045, 298), and the readouts sit at x = 28. Nothing was
 redrawn by hand, so the drawing matches the site pixel for pixel at any width.
 
-**The build diagram is the site's own SVG.** The site generates that diagram with
-JavaScript. `assets/build/graph_light.svg` and `graph_dark.svg` are that
-generator's exact output, with the stylesheet classes inlined as presentation
-attributes and a light and a dark variant, rendered with `flutter_svg`. The node
-rectangles in `BuildGraph` repeat the generator's geometry so taps and the
-selection highlight land on the drawn nodes.
-
 **Colours, type and spacing come from the CSS, not from estimates.**
 `SkyColors` holds `--bg`, `--paper`, `--ink`, `--mute`, `--ind`, `--line` and
 `--ok` for both themes; `SkyLayout` holds the page width, gutters, radii and the
@@ -145,21 +127,22 @@ Mono live in `google_fonts/` and are declared both as assets for `google_fonts`
 and as families in `pubspec.yaml` (so `flutter_svg` can resolve the family used
 by the diagram). Nothing is fetched at runtime.
 
-**Content is data, not code.** The sixteen build-guide parts, the team roster,
-the firmware listing and the sky-object list are JSON assets parsed into typed
-models, so the copy can be updated without touching a widget.
+**Content is data, not code.** The sky-object list is a JSON asset parsed into
+typed models, so the copy can be updated without touching a widget.
+
+**The status line and the note follow the site's own rules.** `.status` is plain
+text — left aligned, 14px, mute, no frame — and `.note` is a 330px block centred
+on the page whose text reads from the left.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 | --- | --- |
-| `< 600` | single column; the build diagram scrolls horizontally inside its card (the site's own `min-width: 760px` rule); the control row wraps |
-| `600 – 900` | team cards move to two and three columns; the diagram fits without scrolling |
-| `> 900` | the page is centred at the site's 1100px measure; the team grid fills up to four columns; the title reaches its 46px cap |
+| `< 600` | single column; the control row wraps; the stage fills the width |
+| `> 900` | the page is centred at the site's 1100px measure; the title reaches its 46px cap |
 
-The header, tab bar and every card keep the site's measurements at all widths,
-and long content (the firmware listing, the diagram) scrolls inside its own card
-rather than clipping.
+The header, the stage and every control keep the site's measurements at all
+widths, and the page scrolls as one document with the header included.
 
 ## Build
 
@@ -168,7 +151,8 @@ Requirements: Flutter 3.50+ (Dart 3.14), JDK 17, Android SDK with platform 34+.
 ```bash
 flutter pub get
 flutter analyze          # no issues
-flutter test             # 8 tests, all green
+flutter test             # every test, goldens included
+flutter test --exclude-tags golden   # what CI runs
 flutter build apk --release --split-per-abi --tree-shake-icons
 ```
 
@@ -212,25 +196,40 @@ Over-the-air Dart updates are not wired up yet. The next step is
 
 `test/behavior_test.dart` drives the app the way a person would:
 
-1. the Connect chip toggles the connection;
-2. picking a target selects it, enables Go, and an object under the horizon
+1. the app opens on the simulator under its own title;
+2. the Connect chip toggles the connection;
+3. picking a target selects it, enables Go, and an object under the horizon
    cannot be selected;
-3. Go starts a slew, moves the readings, and settles into tracking;
-4. the clock selector changes the simulated time rate (×600 measured against
+4. Go starts a slew, moves the readings, and settles into tracking;
+5. the clock selector changes the simulated time rate (×600 measured against
    real time);
-5. each of the four tabs opens its own screen;
-6. the appearance toggle switches light and dark;
-7. back returns to the first tab before it leaves the app.
+6. the app opens light whatever the system appearance is.
 
-`test/widget_test.dart` renders every tab at 390x844, 834x1112 and 1280x800 and
-compares the result against the goldens in `test/goldens/`.
+`test/location_test.dart` runs the location path end to end against a stand-in
+platform. The stored position is used before any wait for a fix; otherwise a
+fresh fix is asked for with an 8-second limit. Each of the four failures —
+permission off for good, location switched off, permission declined, no fix in
+time — shows its own message and its own way forward: open the app settings,
+open the location settings, or try again.
+
+`test/edge_cases_test.dart` covers scrolling, rapid taps, rotation, backgrounding
+and the pointing maths; `test/resilience_test.dart` renders every size at 1×,
+1.3× and 2× text scale; `test/splash_test.dart` holds the splash to the
+delivered film.
+
+The golden renders in `test/goldens/` are tagged `golden` and kept out of CI
+because pixel output differs per renderer: `test/widget_test.dart` renders the
+page at 390x844, 834x1112 and 1280x800, and `test/golden_sim_test.dart` renders
+the simulator at ten sizes in light and dark. `test/docs_shots_test.dart`
+regenerates the README screenshots.
 
 ### Size
 
-The bundled Flutter assets come to about 2.2 MB before icon tree-shaking, of
-which the Material icon font is 1.6 MB and this app's own assets are about
-0.33 MB: the four bundled typefaces (212 KB), the three stage drawings (59 KB),
-the two diagram SVGs (40 KB) and the four JSON data files (18 KB).
+The bundled Flutter assets come to about 1.25 MB: the bundled typefaces
+(684 KB), the splash film (328 KB), the brand artwork (164 KB), the three stage
+drawings (68 KB) and the sky-object list (8 KB). The Material icon font adds
+1.6 MB before `--tree-shake-icons` cuts it down to the handful of icons the app
+actually draws.
 
 Android configuration: `applicationId com.skykid.app`, `minSdk 24`,
 `targetSdk 34`, `INTERNET` plus coarse/fine location (the "Use my location"
@@ -240,9 +239,6 @@ publishing.
 ## Limitations
 
 * The Bluetooth link is not implemented: the simulator runs the pointing maths
-  locally, exactly like the site does. `flutter_blue_plus` and the ESP32
-  characteristics are described in the Build guide.
-* The app is a companion to the project site, not a replacement for the
-  firmware; the ESP32 sketch is reference material and is untested on hardware.
-* The appearance toggle is not persisted across launches.
+  locally, exactly like the site does. The ESP32 side is not part of this app.
+* There is no appearance toggle: the app opens light, like the site.
 * No iOS folder: this build targets Android.

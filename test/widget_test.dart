@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
-import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
 
 /// Loads the bundled families so goldens use the real typefaces.
 Future<void> _loadFonts() async {
@@ -30,9 +29,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('app renders every tab at three sizes', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('app renders at three sizes', (WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     // Skip the stage entrance so the goldens capture the settled page.
@@ -46,12 +43,6 @@ void main() {
       Size(390, 844),
       Size(834, 1112),
       Size(1280, 800),
-    ];
-    const List<String> tabs = <String>[
-      'Simulator',
-      'Build guide',
-      'Firmware',
-      'Team',
     ];
 
     for (final Size size in sizes) {
@@ -70,23 +61,12 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 50));
 
-      for (final String tab in tabs) {
-        await tester.tap(find.widgetWithText(SkyTab, tab));
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.runAsync(() async {
-          for (final Element element in find.byType(Image).evaluate()) {
-            final Image image = element.widget as Image;
-            await precacheImage(image.image, element);
-          }
-        });
-        await tester.pump(const Duration(milliseconds: 50));
-        await expectLater(
-          find.byType(SkykidApp),
-          matchesGoldenFile(
-            'goldens/${tab.toLowerCase().replaceAll(' ', '_')}_${size.width.toInt()}x${size.height.toInt()}.png',
-          ),
-        );
-      }
+      await expectLater(
+        find.byType(SkykidApp),
+        matchesGoldenFile(
+          'goldens/simulator_${size.width.toInt()}x${size.height.toInt()}.png',
+        ),
+      );
     }
   });
 }

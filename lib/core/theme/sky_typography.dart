@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 /// Font families and the text styles that mirror the site stylesheet.
 ///
 /// Patrick Hand is used for headings and labels, IBM Plex Sans for running
-/// text and IBM Plex Mono for the firmware listing. Every family is bundled in
-/// `google_fonts/` so nothing is fetched at runtime.
+/// text, and IBM Plex Mono for the monospaced copy the site sets in code.
+/// Every family is bundled in `google_fonts/` so nothing is fetched at
+/// runtime.
 abstract final class SkyTypography {
   /// Families declared in `pubspec.yaml` and bundled under `google_fonts/`,
   /// so nothing is fetched at runtime.

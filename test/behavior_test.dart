@@ -3,11 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:skykid_app/app.dart';
-import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
+import 'package:skykid_app/core/sky_strings.dart';
 import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
-import 'package:skykid_app/features/shell/viewmodel/app_viewmodel.dart';
 import 'package:skykid_app/features/simulator/view/simulator_view.dart';
 import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
 
@@ -52,11 +51,6 @@ SimulatorViewModel simulator(WidgetTester tester) =>
       listen: false,
     );
 
-AppViewModel shell(WidgetTester tester) => Provider.of<AppViewModel>(
-  tester.element(find.byType(HomeShell)),
-  listen: false,
-);
-
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text).first);
   await tester.pump(const Duration(milliseconds: 20));
@@ -86,6 +80,16 @@ void main() {
       await loader.load();
     }
     content = await const SkykidRepository().loadContent();
+  });
+
+  testWidgets('The app opens on the simulator under its own title', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, content);
+
+    expect(find.byType(SimulatorView), findsOneWidget);
+    expect(find.text(SkyStrings.appTitle), findsOneWidget);
+    expect(SkyStrings.appTitle, 'Thuraya Smart');
   });
 
   testWidgets('Connect chip toggles the connection', (
@@ -188,31 +192,6 @@ void main() {
     expect(fast / realTime, greaterThan(100));
   });
 
-  testWidgets('Every tab opens its own screen', (WidgetTester tester) async {
-    await pumpApp(tester, content);
-    const List<String> labels = <String>[
-      'Simulator',
-      'Build guide',
-      'Firmware',
-      'Team',
-    ];
-
-    for (int index = 0; index < labels.length; index++) {
-      await tester.tap(find.widgetWithText(SkyTab, labels[index]));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(shell(tester).selectedTab, index);
-      // Only the selected section is built, the way the site hides the others.
-      for (int other = 0; other < labels.length; other++) {
-        final Finder tab = find.widgetWithText(SkyTab, labels[other]);
-        expect(
-          tester.widget<SkyTab>(tab).selected,
-          other == index,
-          reason: 'only ${labels[index]} is selected',
-        );
-      }
-    }
-  });
-
   testWidgets('The app opens light whatever the system appearance is', (
     WidgetTester tester,
   ) async {
@@ -235,24 +214,5 @@ void main() {
       reason:
           'a phone in dark mode still opens the app in the site light theme',
     );
-  });
-
-  testWidgets('Back returns to the first tab before leaving the app', (
-    WidgetTester tester,
-  ) async {
-    await pumpApp(tester, content);
-
-    await tester.tap(find.widgetWithText(SkyTab, 'Firmware'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(shell(tester).selectedTab, 2);
-
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(shell(tester).selectedTab, 0);
-    final PopScope<dynamic> popScope = tester.widget<PopScope<dynamic>>(
-      find.byWidgetPredicate((Widget widget) => widget is PopScope),
-    );
-    expect(popScope.canPop, isTrue, reason: 'at the root back may exit');
   });
 }

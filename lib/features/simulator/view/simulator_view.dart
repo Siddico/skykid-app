@@ -8,6 +8,7 @@ import '../../../core/theme/sky_layout.dart';
 import '../../../core/theme/sky_typography.dart';
 import '../../../widgets/object_chip.dart';
 import '../../../widgets/page_scroll_view.dart';
+import '../model/device_location.dart';
 import '../viewmodel/simulator_viewmodel.dart';
 import 'widgets/sim_controls.dart';
 import 'widgets/stage_view.dart';
@@ -46,6 +47,20 @@ class _SimulatorViewState extends State<SimulatorView>
   void dispose() {
     _ticker.dispose();
     super.dispose();
+  }
+
+  /// Carries out the action the view model picked for a failed location
+  /// attempt: the system settings screen, or another try.
+  Future<void> _runLocationAction(SimulatorViewModel viewModel) async {
+    switch (viewModel.locationAction) {
+      case LocationAction.openAppSettings:
+        await DeviceLocation.openAppSettings();
+      case LocationAction.openLocationSettings:
+        await DeviceLocation.openLocationSettings();
+      case LocationAction.retry:
+      case null:
+        await viewModel.useMyLocation();
+    }
   }
 
   @override
@@ -117,8 +132,13 @@ class _SimulatorViewState extends State<SimulatorView>
                   onLatitudeChanged: viewModel.setLatitude,
                   onLongitudeChanged: viewModel.setLongitude,
                   onUseMyLocation: viewModel.useMyLocation,
+                  locationAction: viewModel.locationAction,
+                  onLocationAction: () => _runLocationAction(viewModel),
                 ),
                 const SizedBox(height: 8),
+                // `.status` on the site: one line of plain text, left aligned,
+                // 14px and mute, with a 20px floor so the page does not jump
+                // when the message changes. No frame around it.
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 20),
                   child: Text(
@@ -139,9 +159,10 @@ class _SimulatorViewState extends State<SimulatorView>
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(top: 14),
+                      // `.note` on the site: a 330px block centred on the
+                      // page, with the text itself reading from the left.
                       child: Text(
                         SkyStrings.simulatorNote,
-                        textAlign: TextAlign.center,
                         style: SkyTypography.sans(
                           fontSize: SkyLayout.noteFontSize,
                           height: SkyTypography.bodyHeight,
