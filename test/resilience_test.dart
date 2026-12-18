@@ -79,11 +79,7 @@ void main() {
     const Size(844, 390),
     const Size(1280, 800),
   ]) {
-    // 2x only on screens tall enough for the fixed header above the tab body;
-    // the shell does not scroll the header yet (tracked in the handover).
-    final List<double> scales = size.height >= 800
-        ? <double>[1, 1.3, 2]
-        : <double>[1, 1.3];
+    const List<double> scales = <double>[1, 1.3, 2];
     for (final double scale in scales) {
       testWidgets('no overflow $size x$scale', (WidgetTester tester) async {
         await pumpAt(tester, size, textScale: scale);

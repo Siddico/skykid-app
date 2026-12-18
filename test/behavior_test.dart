@@ -194,10 +194,15 @@ void main() {
       await tester.tap(find.widgetWithText(SkyTab, labels[index]));
       await tester.pump(const Duration(milliseconds: 400));
       expect(shell(tester).selectedTab, index);
-      final IndexedStack stack = tester.widget<IndexedStack>(
-        find.byType(IndexedStack),
-      );
-      expect(stack.index, index);
+      // Only the selected section is built, the way the site hides the others.
+      for (int other = 0; other < labels.length; other++) {
+        final Finder tab = find.widgetWithText(SkyTab, labels[other]);
+        expect(
+          tester.widget<SkyTab>(tab).selected,
+          other == index,
+          reason: 'only ${labels[index]} is selected',
+        );
+      }
     }
   });
 

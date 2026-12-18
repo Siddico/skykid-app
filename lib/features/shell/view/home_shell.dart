@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/sky_strings.dart';
 import '../../../core/theme/sky_colors.dart';
 import '../../../core/theme/sky_typography.dart';
 import '../../build_guide/view/build_guide_view.dart';
@@ -49,24 +48,17 @@ class _HomeShellState extends State<HomeShell> {
       ),
       child: Scaffold(
         backgroundColor: sky.bg,
+        // One document, like the site: the header and the tabs scroll away
+        // with the section instead of staying pinned above it.
         body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              PageHeader(titleSize: titleSize),
-              SkyTabBar(selectedIndex: app.selectedTab, onTap: app.selectTab),
-              Expanded(
-                child: IndexedStack(
-                  index: app.selectedTab,
-                  children: <Widget>[
-                    for (int i = 0; i < SkyStrings.tabLabels.length; i++)
-                      TickerMode(
-                        enabled: i == app.selectedTab,
-                        child: _tabBody(i),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              children: <Widget>[
+                PageHeader(titleSize: titleSize),
+                SkyTabBar(selectedIndex: app.selectedTab, onTap: app.selectTab),
+                _tabBody(app.selectedTab),
+              ],
+            ),
           ),
         ),
         ),
