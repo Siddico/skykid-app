@@ -1,0 +1,24 @@
+# Shorebird (code push / over-the-air Dart updates) configuration.
+#
+# `shorebird init` writes this file with the app_id of the app in the Shorebird
+# console. The app_id is not a secret and belongs in source control.
+#
+# Setup, once, by the app owner:
+#   1. Create an account at https://console.shorebird.dev (Google or Microsoft
+#      sign-in) and name an organization.
+#   2. curl -fsSL https://shorebird.dev/install.sh | bash
+#   3. shorebird login
+#   4. From the repository root: shorebird init
+#      It prints the app_id; put it below in place of the placeholder.
+#   5. Add the API key as the SHOREBIRD_TOKEN secret in GitHub:
+#      Settings -> Secrets and variables -> Actions -> New repository secret.
+#
+# Until a real app_id is here, plain `flutter build apk` is unaffected: only
+# `shorebird release` / `shorebird patch` read this file.
+
+app_id: REPLACE_WITH_SHOREBIRD_APP_ID
+
+# Optional: pin the Flutter version used for releases and patches. A patch must
+# be built with the same Flutter version as the release it patches, so keep
+# this in step with the Flutter the store build uses.
+# flutter_version: 3.50.3

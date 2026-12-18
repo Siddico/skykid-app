@@ -5,9 +5,24 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      shorebird:
+        description: 'Shorebird job: none, release (new OTA base) or patch (OTA patch)'
+        type: choice
+        options: [none, release, patch]
+        default: none
+      release-version:
+        description: 'Shorebird release to patch (default: latest)'
+        type: string
+        default: latest
 
 permissions:
   contents: read
+
+# Read by the Shorebird job below. When the secret is missing the job skips
+# itself instead of failing, so the APK build works before an account exists.
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
 
 jobs:
   build:
@@ -40,8 +55,17 @@ jobs:
       - name: Test
         run: flutter test --exclude-tags golden
 
-      - name: Build APKs
+      - name: Build split APKs (one per ABI)
         run: flutter build apk --release --split-per-abi --tree-shake-icons
+
+      - name: Build universal APK (every ABI in one file)
+        run: flutter build apk --release --tree-shake-icons
+
+      - name: Name the APKs
+        run: |
+          cd build/app/outputs/flutter-apk
+          mv app-release.apk skykid-universal-release.apk
+          ls -l *.apk
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
@@ -49,3 +73,57 @@ jobs:
           name: skykid-apk
           path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
+
+  # Over-the-air updates. Manual only: it publishes to Shorebird, so it never
+  # runs on a push. See the README section "Over-the-air updates (Shorebird)".
+  shorebird:
+    name: Shorebird (${{ inputs.shorebird }})
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.shorebird != 'none'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check for a Shorebird token
+        id: token
+        run: |
+          if [ -z "$SHOREBIRD_TOKEN" ]; then
+            echo "::notice::SHOREBIRD_TOKEN is not set, so the Shorebird job has nothing to publish. See the README section 'Over-the-air updates (Shorebird)'."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out
+        if: steps.token.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        if: steps.token.outputs.ready == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Shorebird
+        if: steps.token.outputs.ready == 'true'
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Build and publish a release
+        if: steps.token.outputs.ready == 'true' && inputs.shorebird == 'release'
+        run: shorebird release android --artifact apk
+
+      - name: Publish a patch
+        if: steps.token.outputs.ready == 'true' && inputs.shorebird == 'patch'
+        run: shorebird patch android --release-version "${{ inputs.release-version }}" --track stable
+
+      - name: Upload the Shorebird APK
+        if: steps.token.outputs.ready == 'true' && inputs.shorebird == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skykid-apk-shorebird
+          path: build/app/outputs/apk/release/*.apk
+          if-no-files-found: warn
