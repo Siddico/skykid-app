@@ -172,50 +172,12 @@ flutter build apk --release --tree-shake-icons
 All four are signed with the debug key (see above); add a keystore before
 publishing anywhere.
 
-### Over-the-air updates (Shorebird)
+### Next step
 
-[Shorebird](https://shorebird.dev) pushes Dart changes to installed copies of
-the app without a new APK. The repository is wired for it; what is missing is an
-account and an `app_id`.
-
-Already in place:
-
-* `shorebird.yaml` at the repository root holds the `app_id` slot.
-* The `shorebird` job in `.github/workflows/android.yml` runs only when the
-  workflow is started by hand with `shorebird: release` or `shorebird: patch`.
-  It skips itself while the `SHOREBIRD_TOKEN` secret is missing, so the normal
-  APK build is never affected.
-* No app code needs to change. A Shorebird build carries an updater that checks
-  for a patch at launch, downloads it in the background and applies it on the
-  next launch.
-
-Still needed, once, from the app owner:
-
-1. A Shorebird account and organization (<https://console.shorebird.dev>,
-   Google or Microsoft sign-in).
-2. `shorebird init` in the repository root, and the `app_id` it prints committed
-   in `shorebird.yaml`.
-3. An API key stored as the `SHOREBIRD_TOKEN` repository secret (Settings →
-   Secrets and variables → Actions). Use a service account key, so the job does
-   not depend on one person's account.
-
-Then, from the Actions tab ("Run workflow", `shorebird: release` or `patch`) or
-the CLI:
-
-```bash
-shorebird release android --artifact apk   # first OTA-capable build
-shorebird patch android                    # later Dart-only changes
-```
-
-Patches reach only builds that came out of `shorebird release`. An APK from
-`flutter build apk` runs the same Dart code but never asks for a patch, so when
-the app is handed out as a file rather than through Play, ship the APK that
-`shorebird release android --artifact apk` prints.
-
-Not patchable, and needs a new release and a new APK: Kotlin or other native
-code, plugins with native code, a Flutter upgrade, launcher icons and splash
-screens. Shorebird does not support `--split-per-abi`; pass
-`--target-platform android-arm64` for a single-architecture APK instead.
+Over-the-air Dart updates are not wired up yet. The next step is
+[Shorebird](https://shorebird.dev): `shorebird init`, then
+`shorebird release android --artifact apk` for the build people install, and
+`shorebird patch android` for later Dart-only changes.
 
 ### Tests
 
