@@ -13,7 +13,7 @@ repository keep the Skykid name so existing installs and links keep working.
 
 | | |
 | --- | --- |
-| ![Brand](docs/brand/brand-sheet.png) | ![Splash](docs/brand/splash-06-settled.png) |
+| ![Brand](docs/brand/brand-sheet.png) | ![Splash](docs/brand/splash-last-frame.png) |
 
 | Simulator | Build guide | Firmware | Team |
 | --- | --- | --- | --- |
@@ -36,24 +36,21 @@ header.
 
 ## Brand
 
-The mark is the telescope from the project sketch, redrawn as clean vectors:
-a tube on a tripod, aimed at the seven stars of the Pleiades. It is one drawing
-in two forms — `assets/brand/thuraya_mark.svg` for artwork and
-`lib/core/brand/thuraya_mark.dart` for the app, on the same 96x96 grid, so the
-splash can animate the mount, the tube and the stars separately.
+The artwork is the user's own hand-drawn mark: a telescope inside two hand-drawn
+rings, delivered as `assets/brand/thuraya_logo_06.png` and shipped untouched.
+Every launcher icon is a LANCZOS downscale of that one file, cropped to its ink.
 
+* **Splash.** The brand film, `assets/video/splash.mp4`, played as delivered:
+  full bleed, silent, no controls, no rebuilt animation, and no fade of our own
+  at either end.
 * **Name.** Display name Thuraya / ثريا. Android label `Thuraya`, header title
   `Thuraya – smart motorized telescope`, package id and repo unchanged.
-* **Splash.** A widget, not an image: the stars arrive, the tripod rises from
-  below, the tube swings down and settles, then the name comes up. It runs for
-  2.2 s, fades into the app over 320 ms, opens settled when the system asks for
-  reduced motion, and is skipped entirely by the tests.
 * **Hero.** The simulator stage keeps the site's artwork and coordinates; the
   only change is an entrance that draws it in and settles the tube, ending on
   the exact resting pose so pointing behaviour and readouts are untouched.
-* **Icons.** Legacy, adaptive and 512px icons are generated from the same mark.
+* **Icons.** Legacy, adaptive and 512px icons are all the same file, downscaled.
 
-Proof images, frames and the splash video live in `docs/brand/`.
+Proof images and the film live in `docs/brand/`.
 
 ## Project structure
 
@@ -62,7 +59,6 @@ lib/
 ├── main.dart                     # entry point
 ├── app.dart                      # MaterialApp, providers, content gate
 ├── core/
-│   ├── brand/thuraya_mark.dart   # the mark, drawn as vectors
 │   ├── sky_strings.dart          # every user-visible string
 │   └── theme/
 │       ├── sky_colors.dart       # the seven CSS variables, light + dark
