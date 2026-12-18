@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:skykid_app/app.dart';
+import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
 import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
@@ -171,7 +172,7 @@ void main() {
     ];
 
     for (int index = 0; index < labels.length; index++) {
-      await tester.tap(find.widgetWithText(Tab, labels[index]));
+      await tester.tap(find.widgetWithText(SkyTab, labels[index]));
       await tester.pump(const Duration(milliseconds: 400));
       expect(shell(tester).selectedTab, index);
       final IndexedStack stack = tester.widget<IndexedStack>(
@@ -202,7 +203,7 @@ void main() {
       (WidgetTester tester) async {
     await pumpApp(tester, content);
 
-    await tester.tap(find.widgetWithText(Tab, 'Firmware'));
+    await tester.tap(find.widgetWithText(SkyTab, 'Firmware'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(shell(tester).selectedTab, 2);
 

@@ -59,11 +59,14 @@ class StageView extends StatelessWidget {
     final double dotY = _dotCenterY - _dotRadiusY * math.cos(radians);
     final double tubeAngle = (_tubeRestAngle - altitude) * math.pi / 180;
 
-    return DecoratedBox(
+    // `.stagebox` is border-box: the 1px frame sits inside the 350px column,
+    // so the drawing is 348 wide and 152.6 tall.
+    return Container(
       decoration: BoxDecoration(
         border: Border.all(color: sky.line),
         borderRadius: BorderRadius.circular(SkyLayout.stageRadius),
       ),
+      padding: const EdgeInsets.all(1),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(SkyLayout.stageRadius - 1),
         child: ColoredBox(

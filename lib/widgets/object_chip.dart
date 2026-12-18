@@ -6,6 +6,9 @@ import '../core/theme/sky_typography.dart';
 
 /// `.list button` from the simulator: name plus altitude, greyed out when the
 /// object is under the horizon.
+///
+/// The altitude sits in a `<small>`, which Chrome renders at `smaller`
+/// (13px × 5/6); it also inherits the semibold weight of a selected chip.
 class ObjectChip extends StatelessWidget {
   const ObjectChip({
     super.key,
@@ -26,6 +29,7 @@ class ObjectChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final SkyColors sky = context.sky;
     final Color textColor = enabled ? sky.ink : sky.mute;
+    final FontWeight weight = selected ? FontWeight.w600 : FontWeight.w400;
     return Opacity(
       opacity: enabled ? 1 : 0.6,
       child: GestureDetector(
@@ -51,19 +55,19 @@ class ObjectChip extends StatelessWidget {
                   name,
                   style: SkyTypography.sans(
                     fontSize: 13,
-                    height: 1.35,
+                    height: SkyTypography.bodyHeight,
                     color: textColor,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: weight,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   altitudeLabel,
                   style: SkyTypography.sans(
-                    fontSize: 13,
-                    height: 1.35,
+                    fontSize: 13 * SkyLayout.smallFontScale,
+                    height: SkyTypography.bodyHeight,
                     color: sky.mute,
+                    fontWeight: weight,
                   ),
                 ),
               ],

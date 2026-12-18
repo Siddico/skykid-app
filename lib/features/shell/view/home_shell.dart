@@ -21,19 +21,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController = TabController(
-    length: SkyStrings.tabLabels.length,
-    vsync: this,
-  );
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
+class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final AppViewModel app = context.watch<AppViewModel>();
@@ -64,13 +52,8 @@ class _HomeShellState extends State<HomeShell>
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              PageHeader(
-                titleSize: titleSize,
-                isDark: isDark,
-                onToggleAppearance: () =>
-                    app.toggleAppearance(Theme.of(context).brightness),
-              ),
-              SkyTabBar(controller: _tabController, onTap: app.selectTab),
+              PageHeader(titleSize: titleSize),
+              SkyTabBar(selectedIndex: app.selectedTab, onTap: app.selectTab),
               Expanded(
                 child: IndexedStack(
                   index: app.selectedTab,

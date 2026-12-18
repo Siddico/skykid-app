@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Font families and the text styles that mirror the site stylesheet.
@@ -7,6 +6,12 @@ import 'package:material_ui/material_ui.dart';
 /// text and IBM Plex Mono for the firmware listing. Every family is bundled in
 /// `google_fonts/` so nothing is fetched at runtime.
 abstract final class SkyTypography {
+  /// Families declared in `pubspec.yaml` and bundled under `google_fonts/`,
+  /// so nothing is fetched at runtime.
+  static const String handFamily = 'PatrickHand';
+  static const String sansFamily = 'IBMPlexSans';
+  static const String monoFamily = 'IBMPlexMono';
+
   static TextStyle hand({
     double? fontSize,
     Color? color,
@@ -14,11 +19,13 @@ abstract final class SkyTypography {
     double? letterSpacing,
     FontWeight fontWeight = FontWeight.w400,
   }) {
-    return GoogleFonts.patrickHand(
+    return TextStyle(
+      fontFamily: handFamily,
       fontSize: fontSize,
       color: color,
       height: height,
-      letterSpacing: letterSpacing,
+      // Material's text theme adds 0.25px tracking; the site has none.
+      letterSpacing: letterSpacing ?? 0,
       fontWeight: fontWeight,
     );
   }
@@ -29,10 +36,12 @@ abstract final class SkyTypography {
     double? height,
     FontWeight fontWeight = FontWeight.w400,
   }) {
-    return GoogleFonts.ibmPlexSans(
+    return TextStyle(
+      fontFamily: sansFamily,
       fontSize: fontSize,
       color: color,
       height: height,
+      letterSpacing: 0,
       fontWeight: fontWeight,
     );
   }
@@ -42,10 +51,12 @@ abstract final class SkyTypography {
     Color? color,
     double? height,
   }) {
-    return GoogleFonts.ibmPlexMono(
+    return TextStyle(
+      fontFamily: monoFamily,
       fontSize: fontSize,
       color: color,
       height: height,
+      letterSpacing: 0,
     );
   }
 

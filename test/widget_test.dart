@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
+import 'package:skykid_app/features/shell/view/widgets/sky_tab_bar.dart';
 
 /// Loads the bundled families so goldens use the real typefaces.
 Future<void> _loadFonts() async {
@@ -59,7 +60,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       for (final String tab in tabs) {
-        await tester.tap(find.widgetWithText(Tab, tab));
+        await tester.tap(find.widgetWithText(SkyTab, tab));
         await tester.pump(const Duration(milliseconds: 400));
         await tester.runAsync(() async {
           for (final Element element in find.byType(Image).evaluate()) {

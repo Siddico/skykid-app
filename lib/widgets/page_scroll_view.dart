@@ -22,7 +22,9 @@ class PageScrollView extends StatelessWidget {
               SkyLayout.pageGutter,
               SkyLayout.mainPaddingBottom,
             ),
-            child: child,
+            // Fill the column: a loose ConstrainedBox would otherwise shrink
+            // the page to its widest child and centre it.
+            child: SizedBox(width: double.infinity, child: child),
           ),
         ),
       ),

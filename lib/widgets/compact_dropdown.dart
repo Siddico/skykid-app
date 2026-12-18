@@ -54,11 +54,40 @@ class CompactDropdown<T> extends StatelessWidget {
               labelOf(value),
               style: SkyTypography.sans(fontSize: 12, color: sky.ink),
             ),
-            const SizedBox(width: 4),
-            Icon(Icons.arrow_drop_down, size: 14, color: sky.ink),
+            const SizedBox(width: 6),
+            // A native `<select>` shows a thin chevron, not a filled caret.
+            SizedBox(
+              width: 10,
+              height: 10,
+              child: CustomPaint(painter: _ChevronPainter(sky.ink)),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const _ChevronPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final Path path = Path()
+      ..moveTo(1, 3)
+      ..lineTo(size.width / 2, size.height - 3)
+      ..lineTo(size.width - 1, 3);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) => oldDelegate.color != color;
 }

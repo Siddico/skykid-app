@@ -21,12 +21,18 @@ class SkykidApp extends StatelessWidget {
     super.key,
     this.repository = const SkykidRepository(),
     this.clockStart,
+    this.frozenClock = false,
   });
 
   final SkykidRepository repository;
 
   /// Fixes the simulator clock; used by tests so goldens are deterministic.
   final DateTime? clockStart;
+
+  /// Holds the simulated sky at [clockStart] while the mount still slews.
+  /// Golden tests use it to compare a settled pointing state with the site
+  /// captured at the same instant.
+  final bool frozenClock;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,7 @@ class SkykidApp extends StatelessWidget {
             home: _ContentGate(
               repository: repository,
               clockStart: clockStart,
+              frozenClock: frozenClock,
             ),
           );
         },
@@ -53,10 +60,15 @@ class SkykidApp extends StatelessWidget {
 
 /// Loads the bundled content once, then provides every view model.
 class _ContentGate extends StatefulWidget {
-  const _ContentGate({required this.repository, this.clockStart});
+  const _ContentGate({
+    required this.repository,
+    this.clockStart,
+    this.frozenClock = false,
+  });
 
   final SkykidRepository repository;
   final DateTime? clockStart;
+  final bool frozenClock;
 
   @override
   State<_ContentGate> createState() => _ContentGateState();
@@ -82,6 +94,7 @@ class _ContentGateState extends State<_ContentGate> {
                 objects: content.skyObjects,
                 locationResolver: DeviceLocation.resolve,
                 clockStart: widget.clockStart,
+                frozenClock: widget.frozenClock,
               ),
             ),
             ChangeNotifierProvider<BuildGuideViewModel>(

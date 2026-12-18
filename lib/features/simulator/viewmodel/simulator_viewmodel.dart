@@ -17,6 +17,7 @@ class SimulatorViewModel extends ChangeNotifier {
     required this.objects,
     this.locationResolver,
     DateTime? clockStart,
+    this.frozenClock = false,
   }) : _simMilliseconds =
             (clockStart ?? DateTime.now()).millisecondsSinceEpoch.toDouble() {
     _objectAltitudes = _measureAltitudes();
@@ -31,6 +32,10 @@ class SimulatorViewModel extends ChangeNotifier {
 
   final List<SkyObject> objects;
   final LocationResolver? locationResolver;
+
+  /// Keeps the simulated sky fixed at its start instant. The site does the
+  /// same when its clock speed is zero; tests use it for stable goldens.
+  final bool frozenClock;
 
   double _simMilliseconds;
   double _azimuth = 0;
@@ -79,7 +84,9 @@ class SimulatorViewModel extends ChangeNotifier {
     if (dt <= 0) {
       return;
     }
-    _simMilliseconds += dt * 1000 * _speed;
+    if (!frozenClock) {
+      _simMilliseconds += dt * 1000 * _speed;
+    }
 
     final SkyObject? target = _target;
     if (target != null) {

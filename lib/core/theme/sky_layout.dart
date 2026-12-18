@@ -11,8 +11,18 @@ abstract final class SkyLayout {
   /// Horizontal gutter used by `header`, `nav` and `main`.
   static const double pageGutter = 20;
 
-  /// `nav { margin: 14px auto 0 }`
+  /// `nav { margin: 14px auto 0; gap: 6px; border-bottom: 1px }`
   static const double navMarginTop = 14;
+  static const double navGap = 6;
+
+  /// `nav button { padding: 10px 14px; border-bottom: 3px }`
+  static const double navPaddingV = 10;
+  static const double navPaddingH = 14;
+  static const double navBorderWidth = 3;
+
+  /// The UA `small { font-size: smaller }` factor Chrome applies to the
+  /// altitude label inside a `.list button`.
+  static const double smallFontScale = 5 / 6;
 
   /// `main { padding: 22px 20px 60px }`
   static const double mainPaddingTop = 22;
