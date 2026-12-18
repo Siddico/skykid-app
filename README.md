@@ -172,7 +172,7 @@ which the Material icon font is 1.6 MB and this app's own assets are about
 0.33 MB: the four bundled typefaces (212 KB), the three stage drawings (59 KB),
 the two diagram SVGs (40 KB) and the four JSON data files (18 KB).
 
-Android configuration: `applicationId com.skykid.app`, `minSdk 21`,
+Android configuration: `applicationId com.skykid.app`, `minSdk 24`,
 `targetSdk 34`, `INTERNET` plus coarse/fine location (the "Use my location"
 chip). The release build is signed with the debug key — add a keystore before
 publishing.
