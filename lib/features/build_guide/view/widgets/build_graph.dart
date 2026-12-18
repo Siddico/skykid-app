@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/sky_strings.dart';
 import '../../../../core/theme/sky_colors.dart';
 import '../../../../core/theme/sky_layout.dart';
 import '../../../../core/theme/sky_typography.dart';
@@ -85,12 +86,20 @@ class BuildGraph extends StatelessWidget {
                   for (final BuildRole role in roles)
                     Positioned.fromRect(
                       rect: _scaled(rectForRole(role), scale),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onSelect(role.id),
-                        child: role.id == selectedRoleId
-                            ? _SelectedNode(role: role, scale: scale)
-                            : const SizedBox.expand(),
+                      // `role="button"` with an aria-label on the site.
+                      child: Semantics(
+                        button: true,
+                        selected: role.id == selectedRoleId,
+                        label: role.isRoot
+                            ? SkyStrings.projectPlanLabel
+                            : role.shortLabel,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onSelect(role.id),
+                          child: role.id == selectedRoleId
+                              ? _SelectedNode(role: role, scale: scale)
+                              : const SizedBox.expand(),
+                        ),
                       ),
                     ),
                 ],

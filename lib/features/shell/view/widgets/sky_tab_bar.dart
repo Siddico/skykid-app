@@ -29,7 +29,11 @@ class SkyTab extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: GestureDetector(
+      // `role="tab"` plus `aria-selected` on the site.
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: MouseRegion(
@@ -64,6 +68,7 @@ class SkyTab extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

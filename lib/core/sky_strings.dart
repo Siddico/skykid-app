@@ -45,6 +45,11 @@ abstract final class SkyStrings {
   static const String readoutAltitude = 'ALTITUDE';
   static const String readoutTarget = 'TARGET';
   static const String targetNone = 'NONE';
+  static const String stageLabel =
+      'Interactive design sketch of the Skykid telescope, mount and phone app';
+  static const String bluetoothToggle = 'Toggle Bluetooth connection';
+  static const String goToSelected = 'Go to selected object';
+  static const String projectPlanLabel = 'Skykid project plan';
   static const String readoutUnknown = '–';
 
   // Simulator status line.

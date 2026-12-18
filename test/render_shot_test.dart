@@ -28,7 +28,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  for (final String theme in <String>['dark', 'light']) {
+  for (final String theme in <String>['dark', 'light', 'initial', 'saturngo']) {
     testWidgets('shot 360x800@1.6 $theme', (WidgetTester tester) async {
       tester.view.devicePixelRatio = 1.6;
       tester.view.physicalSize = const Size(576, 1280);
@@ -51,10 +51,18 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 50));
 
-      await tester.tap(find.text('Connect').first);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('Vega').first);
-      await tester.pump(const Duration(milliseconds: 50));
+      if (theme == 'dark' || theme == 'light') {
+        await tester.tap(find.text('Connect').first);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('Vega').first);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      if (theme == 'saturngo') {
+        await tester.tap(find.text('Connect').first);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('Go').first);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       // Let the mount slew the 51 degrees to Vega at 8 deg/s.
       for (int i = 0; i < 720; i++) {
         await tester.pump(const Duration(milliseconds: 16));

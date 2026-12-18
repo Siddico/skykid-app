@@ -32,7 +32,12 @@ class ObjectChip extends StatelessWidget {
     final FontWeight weight = selected ? FontWeight.w600 : FontWeight.w400;
     return Opacity(
       opacity: enabled ? 1 : 0.6,
-      child: GestureDetector(
+      // `aria-pressed` and `disabled` on the site's list buttons.
+      child: Semantics(
+        button: true,
+        selected: selected,
+        enabled: enabled,
+        child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: MouseRegion(
           cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
@@ -75,6 +80,7 @@ class ObjectChip extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

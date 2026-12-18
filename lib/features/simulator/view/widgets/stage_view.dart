@@ -42,6 +42,9 @@ class StageView extends StatelessWidget {
   static const double _goX = 1045;
   static const double _goY = 298;
 
+  /// `OBJ[0].n.split(' ')[0].toUpperCase()`: the one patch the artwork bakes in.
+  static const String _bakedInPatchTarget = 'SATURN';
+
   final double azimuth;
   final double altitude;
   final String targetShortName;
@@ -61,7 +64,10 @@ class StageView extends StatelessWidget {
 
     // `.stagebox` is border-box: the 1px frame sits inside the column and the
     // drawing fills the content box, so the SVG gets the full column width.
-    return Container(
+    return Semantics(
+      container: true,
+      label: SkyStrings.stageLabel,
+      child: Container(
       decoration: BoxDecoration(
         border: Border.all(color: sky.line),
         borderRadius: BorderRadius.circular(SkyLayout.stageRadius),
@@ -132,6 +138,7 @@ class StageView extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -197,7 +204,10 @@ class StageView extends StatelessWidget {
     return Positioned(
       left: _bluetoothX - 24,
       top: _bluetoothY - 24,
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        label: SkyStrings.bluetoothToggle,
+        child: GestureDetector(
         onTap: onConnect,
         behavior: HitTestBehavior.opaque,
         child: MouseRegion(
@@ -217,19 +227,27 @@ class StageView extends StatelessWidget {
             ),
           ),
         ),
+        ),
       ),
     );
   }
 
   Widget _goButton(SkyColors sky) {
-    final bool showPatch = targetShortName.isNotEmpty;
+    // The base sketch already has the "GO ON SATURN" patch drawn into it, so
+    // the site hides the live patch for Saturn and shows it for everything
+    // else; drawing it on Saturn would print the name twice.
+    final bool showPatch =
+        targetShortName.isNotEmpty && targetShortName != _bakedInPatchTarget;
     final double patchFontSize = showPatch
         ? math.min(14, 70 / targetShortName.length)
         : 13;
     return Positioned(
       left: _goX - 30,
       top: _goY - 30,
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        label: SkyStrings.goToSelected,
+        child: GestureDetector(
         onTap: onGo,
         behavior: HitTestBehavior.opaque,
         child: MouseRegion(
@@ -285,6 +303,7 @@ class StageView extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
