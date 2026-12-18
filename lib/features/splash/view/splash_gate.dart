@@ -12,7 +12,7 @@ class SplashGate extends StatefulWidget {
     super.key,
     required this.child,
     this.enabled = true,
-    this.fadeDuration = const Duration(milliseconds: 320),
+    this.fadeDuration = Duration.zero,
   });
 
   final Widget child;
@@ -48,6 +48,12 @@ class _SplashGateState extends State<SplashGate>
     if (_dismissed) {
       return;
     }
+    // The film's last frame and the first app screen are the same colour, so
+    // the hand-off is a cut, not a fade: nothing of our own between them.
+    if (widget.fadeDuration == Duration.zero) {
+      setState(() => _dismissed = true);
+      return;
+    }
     _fade.reverse();
   }
 
@@ -66,10 +72,13 @@ class _SplashGateState extends State<SplashGate>
       fit: StackFit.expand,
       children: <Widget>[
         widget.child,
-        FadeTransition(
-          opacity: _fade,
-          child: ThurayaSplash(onFinished: _onSplashFinished),
-        ),
+        if (widget.fadeDuration == Duration.zero)
+          ThurayaSplash(onFinished: _onSplashFinished)
+        else
+          FadeTransition(
+            opacity: _fade,
+            child: ThurayaSplash(onFinished: _onSplashFinished),
+          ),
       ],
     );
   }

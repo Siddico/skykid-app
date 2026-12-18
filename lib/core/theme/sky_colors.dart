@@ -38,7 +38,7 @@ class SkyColors extends ThemeExtension<SkyColors> {
 
   /// `prefers-color-scheme: dark` overrides from the site stylesheet.
   static const SkyColors dark = SkyColors(
-    bg: Color(0xFF17171C),
+    bg: Color(0xFF17161B),
     paper: Color(0xFF202028),
     ink: Color(0xFFECECF2),
     mute: Color(0xFF9A9AAA),

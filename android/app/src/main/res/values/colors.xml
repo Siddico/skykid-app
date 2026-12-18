@@ -4,6 +4,6 @@
     <color name="app_bg">#E6E6E9</color>
     <!-- The window colour while the process starts; the animated splash opens
          on the same near-black so there is no flash between the two. -->
-    <color name="launch_bg">#17171C</color>
-    <color name="ic_launcher_background">#4535F0</color>
+    <color name="launch_bg">#17161B</color>
+    <color name="ic_launcher_background">#F4F4F6</color>
 </resources>
