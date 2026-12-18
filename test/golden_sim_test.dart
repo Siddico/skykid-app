@@ -128,6 +128,16 @@ void main() {
       );
     });
 
+    testWidgets('simulator dark $tag', (WidgetTester tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await boot(tester);
+      await expectLater(
+        find.byType(SkykidApp),
+        matchesGoldenFile('goldens/sim_dark_$tag.png'),
+      );
+    });
+
     testWidgets('simulator b $tag', (WidgetTester tester) async {
       await boot(tester);
       await pickTarget(tester);
