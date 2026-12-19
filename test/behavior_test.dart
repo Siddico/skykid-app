@@ -7,7 +7,9 @@ import 'package:skykid_app/core/sky_strings.dart';
 import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
 import 'package:skykid_app/features/shell/view/home_shell.dart';
+import 'package:skykid_app/features/simulator/model/astronomy.dart';
 import 'package:skykid_app/features/simulator/view/simulator_view.dart';
+import 'package:skykid_app/features/simulator/view/widgets/stage_view.dart';
 import 'package:skykid_app/features/simulator/viewmodel/simulator_viewmodel.dart';
 
 /// Serves the content that `setUpAll` read once, so the tests do not depend on
@@ -29,7 +31,6 @@ Future<void> pumpApp(WidgetTester tester, SkykidContent content) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     SkykidApp(
-      showSplash: false,
       repository: _PreloadedRepository(content),
       clockStart: DateTime.utc(2026, 12, 18, 20),
     ),
@@ -89,7 +90,7 @@ void main() {
 
     expect(find.byType(SimulatorView), findsOneWidget);
     expect(find.text(SkyStrings.appTitle), findsOneWidget);
-    expect(SkyStrings.appTitle, 'Thuraya Smart');
+    expect(SkyStrings.appTitle, 'Thuraya Digital');
   });
 
   testWidgets('Connect chip toggles the connection', (
@@ -190,6 +191,52 @@ void main() {
     expect(vm.clockSpeed, 600);
     final double fast = await elapsed();
     expect(fast / realTime, greaterThan(100));
+  });
+
+  testWidgets('A double tap on the drawing pans the mount through both axes', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+    expect(vm.connected, isFalse);
+
+    // Away from the two drawn hit targets, so this is the drawing itself.
+    final Rect stage = tester.getRect(find.byType(StageView));
+    final Offset spot = Offset(
+      stage.left + stage.width * 0.06,
+      stage.top + stage.height * 0.5,
+    );
+    await tester.tapAt(spot);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tapAt(spot);
+    await tester.pump(const Duration(milliseconds: 60));
+
+    expect(vm.showcaseRunning, isTrue);
+    expect(vm.connected, isTrue, reason: 'the show connects to the mount');
+
+    final double startAzimuth = vm.azimuth;
+    final double startAltitude = vm.altitude;
+
+    for (int i = 0; i < 400 && vm.showcaseRunning; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(vm.showcaseRunning, isFalse);
+    expect(vm.slewing, isFalse);
+    expect(vm.azimuth, isNot(closeTo(startAzimuth, 0.01)));
+    expect(vm.altitude, isNot(closeTo(startAltitude, 0.01)));
+    expect(vm.status, SkyStrings.statusTracking(vm.target!.name));
+
+    // The show ends on the pointing maths' own answer, not on a scripted one.
+    final AltAz goal = Astronomy.altAz(
+      object: vm.target!,
+      jd: vm.julianDay,
+      latitude: vm.latitude,
+      longitude: vm.longitude,
+    );
+    expect(vm.altitude, closeTo(goal.alt, 0.2));
+    final double deltaAzimuth = ((goal.az - vm.azimuth + 540) % 360) - 180;
+    expect(deltaAzimuth.abs(), lessThan(0.2));
   });
 
   testWidgets('The app opens light whatever the system appearance is', (

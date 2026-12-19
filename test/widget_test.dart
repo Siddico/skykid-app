@@ -49,8 +49,7 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(
         SkykidApp(
-          showSplash: false,
-          clockStart: DateTime.utc(2026, 12, 18, 20),
+              clockStart: DateTime.utc(2026, 12, 18, 20),
         ),
       );
       await tester.runAsync(() async {

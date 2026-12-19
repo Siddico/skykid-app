@@ -103,6 +103,7 @@ class _SimulatorViewState extends State<SimulatorView>
             slewing: viewModel.slewing,
             onConnect: viewModel.toggleConnection,
             onGo: viewModel.go,
+            onShowcase: viewModel.startShowcase,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 8, 2, 14),

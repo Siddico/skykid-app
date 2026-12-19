@@ -57,8 +57,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
       SkykidApp(
-        showSplash: false,
-        repository: _Repo(content),
+          repository: _Repo(content),
         clockStart: DateTime.fromMillisecondsSinceEpoch(
           1766053200000,
           isUtc: true,

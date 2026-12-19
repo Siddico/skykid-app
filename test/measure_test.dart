@@ -47,7 +47,7 @@ void main() {
     tester.view.physicalSize = const Size(576, 1280);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      SkykidApp(showSplash: false, clockStart: DateTime.utc(2026, 12, 18, 20)),
+      SkykidApp(clockStart: DateTime.utc(2026, 12, 18, 20)),
     );
     for (int i = 0; i < 40 && find.byType(HomeShell).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 20));

@@ -51,8 +51,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SkykidApp(
-        showSplash: false,
-        repository: _PreloadedRepository(content),
+          repository: _PreloadedRepository(content),
         clockStart: DateTime.utc(2026, 12, 18, 20),
         frozenClock: true,
       ),
@@ -73,8 +72,8 @@ void main() {
     expect(find.bySemanticsLabel(SkyStrings.bluetoothToggle), findsOneWidget);
     expect(find.bySemanticsLabel(SkyStrings.goToSelected), findsOneWidget);
 
-    // The eleven objects, the two pills, the toggle and the location button.
-    expect(find.byType(ObjectChip), findsNWidgets(11));
+    // The twelve objects, the two pills, the toggle and the location button.
+    expect(find.byType(ObjectChip), findsNWidgets(12));
     expect(find.widgetWithText(SkyChip, SkyStrings.connect), findsOneWidget);
     expect(find.widgetWithText(SkyChip, SkyStrings.go), findsOneWidget);
     expect(

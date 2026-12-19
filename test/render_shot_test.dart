@@ -55,8 +55,7 @@ void main() {
 
       await tester.pumpWidget(
         SkykidApp(
-          showSplash: false,
-          repository: _PreloadedRepository(content),
+              repository: _PreloadedRepository(content),
           clockStart: DateTime.utc(2026, 12, 18, 20),
           themeMode: theme == 'dark' ? ThemeMode.dark : ThemeMode.light,
         ),

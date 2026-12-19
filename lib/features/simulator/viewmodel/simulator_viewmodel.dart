@@ -27,6 +27,14 @@ class SimulatorViewModel extends ChangeNotifier {
 
   /// `.chip` slew rate used by the original `frame()` loop: 8°/s.
   static const double slewRateDegreesPerSecond = 8;
+
+  /// The rate the double-tap show moves at. It is faster than a normal slew so
+  /// both axes read in a few seconds; the position it lands on is still the
+  /// pointing maths' own answer.
+  static const double showcaseRateDegreesPerSecond = 26;
+
+  /// The beat between two legs of the show, so each move is its own move.
+  static const double showcasePauseSeconds = 0.45;
   static const double _settleThreshold = 0.05;
   static const double _maxFrameSeconds = 0.1;
   static const double _listRefreshSeconds = 1;
@@ -53,6 +61,9 @@ class SimulatorViewModel extends ChangeNotifier {
   AltAz? _frozen;
   double _secondsSinceListRefresh = 0;
   String _status = SkyStrings.statusConnect;
+  bool _showcase = false;
+  List<int> _showcaseQueue = const <int>[];
+  double _showcasePause = 0;
   late List<double> _objectAltitudes;
 
   List<double> get objectAltitudes => _objectAltitudes;
@@ -73,6 +84,9 @@ class SimulatorViewModel extends ChangeNotifier {
 
   bool get canGo =>
       _connected && (_objectAltitudes[_selectedIndex] > 0);
+
+  /// True while the double-tap show is panning the mount.
+  bool get showcaseRunning => _showcase;
 
   /// Current simulated time as a Julian day.
   double get julianDay => Astronomy.julianDay(_simMilliseconds);
@@ -104,7 +118,9 @@ class SimulatorViewModel extends ChangeNotifier {
       } else {
         final double deltaAz = ((goal.az - _azimuth + 540) % 360) - 180;
         final double deltaAlt = goal.alt - _altitude;
-        final double step = slewRateDegreesPerSecond * dt;
+        final double step =
+            (_showcase ? showcaseRateDegreesPerSecond : slewRateDegreesPerSecond) *
+                dt;
         _azimuth = Astronomy.norm(_azimuth + _approach(deltaAz, step));
         _altitude += _approach(deltaAlt, step);
         if (_slewing &&
@@ -113,11 +129,16 @@ class SimulatorViewModel extends ChangeNotifier {
           _slewing = false;
         }
         if (!_slewing) {
-          if (_keepTracking) {
-            _setStatus(SkyStrings.statusTracking(target.name), ok: true);
-          } else {
-            _frozen ??= goal;
-            _setStatus(SkyStrings.statusPointed(target.name), ok: true);
+          // Between two legs of the show the mount rests for a beat, then
+          // starts the next one; the last leg leaves it tracking normally.
+          final bool moved = _showcase && _advanceShowcase(dt);
+          if (!moved && !_slewing) {
+            if (_keepTracking) {
+              _setStatus(SkyStrings.statusTracking(target.name), ok: true);
+            } else {
+              _frozen ??= goal;
+              _setStatus(SkyStrings.statusPointed(target.name), ok: true);
+            }
           }
         }
       }
@@ -135,6 +156,7 @@ class SimulatorViewModel extends ChangeNotifier {
   }
 
   void toggleConnection() {
+    _stopShowcase();
     _connected = !_connected;
     if (!_connected) {
       _target = null;
@@ -147,12 +169,14 @@ class SimulatorViewModel extends ChangeNotifier {
     if (index == _selectedIndex) {
       return;
     }
+    _stopShowcase();
     _selectedIndex = index;
     _refreshStatus();
     notifyListeners();
   }
 
   void go() {
+    _stopShowcase();
     if (!canGo) {
       _refreshStatus();
       notifyListeners();
@@ -190,6 +214,64 @@ class SimulatorViewModel extends ChangeNotifier {
       _frozen = null;
     }
     notifyListeners();
+  }
+
+  /// Pans the mount through both axes: the selected object first, then the
+  /// next two that are above the horizon.
+  ///
+  /// This is the double-tap show. It runs the same pointing loop as Go — the
+  /// same target maths, the same settle threshold — and only moves faster, so
+  /// the end position is the position the maths gives.
+  void startShowcase() {
+    if (!_connected) {
+      _connected = true;
+    }
+    final List<int> up = <int>[
+      for (int i = 0; i < objects.length; i++)
+        if (_objectAltitudes[i] > 0) i,
+    ];
+    if (up.isEmpty) {
+      return;
+    }
+    final List<int> ordered = <int>[
+      if (up.contains(_selectedIndex)) _selectedIndex,
+      ...up.where((int i) => i != _selectedIndex),
+    ];
+    _showcase = true;
+    _showcasePause = 0;
+    _showcaseQueue = ordered.take(3).toList(growable: false);
+    _beginShowcaseLeg();
+    notifyListeners();
+  }
+
+  /// Returns true when it started the next leg.
+  bool _advanceShowcase(double dt) {
+    _showcasePause += dt;
+    if (_showcasePause < showcasePauseSeconds) {
+      return false;
+    }
+    _showcasePause = 0;
+    if (_showcaseQueue.isEmpty) {
+      _showcase = false;
+      return false;
+    }
+    _beginShowcaseLeg();
+    return true;
+  }
+
+  void _beginShowcaseLeg() {
+    final int index = _showcaseQueue.first;
+    _showcaseQueue = _showcaseQueue.skip(1).toList(growable: false);
+    _target = objects[index];
+    _frozen = null;
+    _slewing = true;
+    _setStatus(SkyStrings.statusSlewing(_target!.name), ok: false);
+  }
+
+  void _stopShowcase() {
+    _showcase = false;
+    _showcaseQueue = const <int>[];
+    _showcasePause = 0;
   }
 
   /// Reads the device position.

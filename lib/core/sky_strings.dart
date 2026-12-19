@@ -6,15 +6,12 @@
 ///
 /// The app is called Thuraya; the site and the repository keep the Skykid name.
 abstract final class SkyStrings {
-  /// The name on the launcher, the title bar and the splash.
+  /// The name on the launcher.
   static const String brandName = 'Thuraya';
-
-  /// The Arabic name the brand comes from: الثريا, the Pleiades.
-  static const String brandNameArabic = 'ثريا';
 
   /// The app's title, written here once: the header, the task switcher and the
   /// page title all read this value, so the final wording is a one-line change.
-  static const String appTitle = 'Thuraya Smart';
+  static const String appTitle = 'Thuraya Digital';
 
   static const String appDescription =
       'A two-axis alt-azimuth telescope on a tripod, driven by two geared '
@@ -28,8 +25,9 @@ abstract final class SkyStrings {
       'on the phone. The tube and base dot move as the motors would.';
   static const String simulatorNote =
       'Planet positions use low-precision orbital elements (about 1° accuracy). '
-      'The Sun is left out on purpose: never point a telescope at it without a '
-      'certified solar filter.';
+      'The Moon adds its main corrections and a parallax shift for your '
+      'location (about 0.5°). The Sun is left out on purpose: never point a '
+      'telescope at it without a certified solar filter.';
   static const String connect = 'Connect';
   static const String connected = 'Connected';
   static const String go = 'Go';

@@ -6,14 +6,14 @@ stepper motors and an ESP32. The app reproduces the Skykid project site
 (<https://skykid-rho.vercel.app/>) as native Flutter widgets and keeps the
 interactive pointing simulator working.
 
-Thuraya is the Arabic name for the Pleiades, the star cluster the mark aims at.
-The display name is Thuraya everywhere people see it (launcher, header, splash);
-the Dart package, the Android application id (`com.skykid.app`) and this
-repository keep the Skykid name so existing installs and links keep working.
+Thuraya is the Arabic name for the Pleiades, the star cluster the icon shows.
+The display name is Thuraya everywhere people see it (launcher, header); the
+Dart package, the Android application id (`com.skykid.app`) and this repository
+keep the Skykid name so existing installs and links keep working.
 
 | | |
 | --- | --- |
-| ![Brand](docs/brand/brand-sheet.png) | ![Splash](docs/brand/splash-last-frame.png) |
+| ![Icon](docs/brand/icon-source.png) | ![Launcher icons](docs/brand/launcher-icons.png) |
 
 | Phone | Desktop |
 | --- | --- |
@@ -23,30 +23,38 @@ repository keep the Skykid name so existing installs and links keep working.
 
 The app opens straight onto the simulator: connect to the mount, pick a target,
 tap Go and watch the tube slew and track. The maths is the real pointing maths:
-Keplerian elements for the planets, local sidereal time, hour angle and the
-altitude/azimuth conversion, advanced on a frame ticker with a selectable clock
-speed (real time, ×60, ×600).
+Keplerian elements for the planets, the Moon's own low-precision lunar theory
+with the parallax of the observer folded in, local sidereal time, hour angle and
+the altitude/azimuth conversion, advanced on a frame ticker with a selectable
+clock speed (real time, ×60, ×600).
+
+Double-tapping the drawing runs the two-axis show: the mount pans to the
+selected object and then through the next two that are up, on the same pointing
+loop the Go button uses, and settles tracking the last one.
 
 The app opens light, like the site, and does not follow the system appearance.
 
 ## Brand
 
-The artwork is the user's own hand-drawn mark: a telescope inside two hand-drawn
-rings, delivered as `assets/brand/thuraya_logo_06.png` and shipped untouched.
-Every launcher icon is a LANCZOS downscale of that one file, cropped to its ink.
+The icon is the delivered photograph of the Pleiades over a mountain ridge,
+`docs/brand/icon-source.png` (1226x1226), kept exactly as delivered. Every
+launcher icon is a LANCZOS downscale of that one file and nothing else: no
+brightness, no saturation, no crop.
 
-* **Splash.** The brand film, `assets/video/splash.mp4`, played as delivered:
-  full bleed, silent, no controls, no rebuilt animation, and no fade of our own
-  at either end.
+* **Adaptive icon.** The photograph is the background layer, so the launcher's
+  mask crops it edge to edge; there is no foreground layer, which would shrink
+  it into the safe zone and leave a margin.
 * **Name.** Display name Thuraya / ثريا. Android label `Thuraya`, header title
-  `Thuraya Smart` (one string, `SkyStrings.appTitle`), package id and repo
-  unchanged.
+  from `SkyStrings.appTitle`, package id and repo unchanged.
+* **Opening.** The app opens straight onto the simulator: no film, no splash
+  animation, no cross-fade. The Android window is the app's own light
+  background in both `values` and `values-night`, so there is no flash of
+  another colour before the first frame.
 * **Hero.** The simulator stage keeps the site's artwork and coordinates; the
   only change is an entrance that draws it in and settles the tube, ending on
   the exact resting pose so pointing behaviour and readouts are untouched.
-* **Icons.** Legacy, adaptive and 512px icons are all the same file, downscaled.
 
-Proof images and the film live in `docs/brand/`.
+Proof images live in `docs/brand/`.
 
 ## Project structure
 
@@ -67,17 +75,14 @@ lib/
 │       └── skykid_repository.dart# reads the bundled JSON, one seam for a future API
 ├── features/
 │   ├── shell/                    # the page frame: header + simulator
-│   ├── splash/                   # the animated opening screen
 │   └── simulator/
 │       ├── model/                # astronomy.dart (pure maths), device_location.dart
 │       ├── viewmodel/            # SimulatorViewModel (all simulator state)
 │       └── view/                 # SimulatorView, StageView, SimControls
 └── widgets/                      # shared, reusable widgets
 assets/
-├── brand/                        # the mark and lockup, SVG + a 512px icon
 ├── data/                         # sky_objects.json
 ├── stage/                        # the three drawings of the telescope stage
-├── video/                        # the splash film
 └── google_fonts/                 # bundled typefaces (no network at runtime)
 ```
 
@@ -213,10 +218,13 @@ in the app's own style over the page, with the one action that moves the user on
 open the app settings, open the location settings, or try again. Cancel closes
 it and changes nothing, and the card never opens on its own.
 
+`test/moon_test.dart` holds the Moon to an independent ephemeris (PyEphem's
+libastro) at four dates and four places, and to the parallax the note promises.
+
 `test/edge_cases_test.dart` covers scrolling, rapid taps, rotation, backgrounding
-and the pointing maths; `test/resilience_test.dart` renders every size at 1×,
-1.3× and 2× text scale; `test/splash_test.dart` holds the splash to the
-delivered film.
+and the pointing maths; `test/behavior_test.dart` also drives the double-tap
+show to its settling position; `test/resilience_test.dart` renders every size at
+1×, 1.3× and 2× text scale.
 
 The golden renders in `test/goldens/` are tagged `golden` and kept out of CI
 because pixel output differs per renderer: `test/widget_test.dart` renders the
@@ -226,15 +234,14 @@ regenerates the README screenshots.
 
 ### Size
 
-The bundled Flutter assets come to about 1.25 MB: the bundled typefaces
-(684 KB), the splash film (328 KB), the brand artwork (164 KB), the three stage
-drawings (68 KB) and the sky-object list (8 KB). The Material icon font adds
-1.6 MB before `--tree-shake-icons` cuts it down to the handful of icons the app
-actually draws.
+The bundled Flutter assets come to about 290 KB: the bundled typefaces
+(212 KB), the three stage drawings (68 KB) and the sky-object list (8 KB). The
+Material icon font adds 1.6 MB before `--tree-shake-icons` cuts it down to the
+handful of icons the app actually draws.
 
 Android configuration: `applicationId com.skykid.app`, `minSdk 24`,
 `targetSdk 34`, `INTERNET` plus coarse/fine location (the "Use my location"
-chip). The release build is signed with the debug key — add a keystore before
+chip), and no video or media permission. The release build is signed with the debug key — add a keystore before
 publishing.
 
 ## Limitations

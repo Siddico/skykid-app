@@ -31,6 +31,7 @@ class StageView extends StatefulWidget {
     required this.slewing,
     required this.onConnect,
     required this.onGo,
+    required this.onShowcase,
   });
 
   static const double _width = SkyLayout.stageWidth;
@@ -69,6 +70,9 @@ class StageView extends StatefulWidget {
   final bool slewing;
   final VoidCallback onConnect;
   final VoidCallback onGo;
+
+  /// Runs the two-axis show: a double tap on the drawing.
+  final VoidCallback onShowcase;
 
   @override
   State<StageView> createState() => _StageViewState();
@@ -265,6 +269,15 @@ class _StageViewState extends State<StageView>
                       ),
                       _logo(uiFade),
                       _azimuthDot(sky, dotX, dotY, uiFade),
+                      // The drawing answers a double tap with the two-axis
+                      // show. It sits over the artwork but under the two drawn
+                      // buttons, so those still answer a single tap at once.
+                      Positioned.fill(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onDoubleTap: widget.onShowcase,
+                        ),
+                      ),
                       _bluetooth(sky, uiFade),
                       _goButton(sky, uiFade),
                       _readouts(sky, uiFade),

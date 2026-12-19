@@ -102,8 +102,7 @@ void main() {
       );
       await tester.pumpWidget(
         SkykidApp(
-          showSplash: false,
-          repository: _PreloadedRepository(content),
+              repository: _PreloadedRepository(content),
           clockStart: kCaptureInstant,
           frozenClock: true,
           themeMode: theme,

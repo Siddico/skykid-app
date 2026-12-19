@@ -23,10 +23,6 @@ Future<void> _loadFonts() async {
       'google_fonts/IBMPlexSans-SemiBold.ttf',
     ],
     'IBMPlexMono': <String>['google_fonts/IBMPlexMono-Regular.ttf'],
-    'IBMPlexSansArabic': <String>[
-      'google_fonts/IBMPlexSansArabic-Regular.ttf',
-      'google_fonts/IBMPlexSansArabic-SemiBold.ttf',
-    ],
     'MaterialIcons': <String>['fonts/MaterialIcons-Regular.otf'],
   };
   for (final MapEntry<String, List<String>> entry in families.entries) {
@@ -93,8 +89,7 @@ void main() {
       RepaintBoundary(
         key: kShotRoot,
         child: SkykidApp(
-          showSplash: false,
-          repository: _PreloadedRepository(content),
+              repository: _PreloadedRepository(content),
           clockStart: DateTime.utc(2026, 12, 18, 20),
         ),
       ),
@@ -142,8 +137,7 @@ void main() {
         RepaintBoundary(
           key: kShotRoot,
           child: SkykidApp(
-            showSplash: false,
-            repository: _PreloadedRepository(content),
+                  repository: _PreloadedRepository(content),
             clockStart: DateTime.utc(2026, 12, 18, 20),
           ),
         ),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_bg">#17161B</color>
-    <color name="launch_bg">#17161B</color>
+    <!-- The same light background in night mode: the app never opens dark. -->
+    <color name="app_bg">#E6E6E9</color>
 </resources>
