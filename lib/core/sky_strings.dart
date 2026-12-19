@@ -11,7 +11,8 @@ abstract final class SkyStrings {
 
   /// The app's title, written here once: the header, the task switcher and the
   /// page title all read this value, so the final wording is a one-line change.
-  static const String appTitle = 'Thuraya Digital';
+  /// The site still carries its old subtitle; the app's title is the name only.
+  static const String appTitle = 'Thuraya';
 
   static const String appDescription =
       'A two-axis alt-azimuth telescope on a tripod, driven by two geared '

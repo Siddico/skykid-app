@@ -90,7 +90,7 @@ void main() {
 
     expect(find.byType(SimulatorView), findsOneWidget);
     expect(find.text(SkyStrings.appTitle), findsOneWidget);
-    expect(SkyStrings.appTitle, 'Thuraya Digital');
+    expect(SkyStrings.appTitle, 'Thuraya');
   });
 
   testWidgets('Connect chip toggles the connection', (
@@ -111,6 +111,24 @@ void main() {
 
     expect(vm.connected, isFalse);
     expect(find.text('Connect'), findsOneWidget);
+  });
+
+  testWidgets('The status line follows the connection', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, content);
+    final SimulatorViewModel vm = simulator(tester);
+
+    // Before connecting the page says exactly what the site says.
+    expect(find.text('Connect your telescope to begin.'), findsOneWidget);
+
+    await tapText(tester, 'Connect');
+    expect(vm.connected, isTrue);
+    expect(find.text(SkyStrings.statusReady(vm.selectedObject.name)),
+        findsOneWidget);
+
+    await tapText(tester, 'Connected');
+    expect(find.text('Connect your telescope to begin.'), findsOneWidget);
   });
 
   testWidgets('Picking a target selects it and enables Go', (

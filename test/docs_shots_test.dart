@@ -117,6 +117,12 @@ void main() {
     await _shot(tester, 'docs/screenshots/simulator-phone.png');
   });
 
+  testWidgets('README screenshot first-screen', (WidgetTester tester) async {
+    // What the app shows the moment it opens: no splash, page at the top.
+    await boot(tester, const Size(390, 844));
+    await _shot(tester, 'docs/screenshots/first-screen.png');
+  });
+
   testWidgets('README screenshot simulator-desktop', (
     WidgetTester tester,
   ) async {

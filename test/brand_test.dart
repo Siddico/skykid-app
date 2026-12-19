@@ -11,9 +11,9 @@ import 'package:skykid_app/core/sky_strings.dart';
 /// file at its own density, and the adaptive icon uses it as a full-bleed
 /// background so the launcher's mask crops it edge to edge.
 void main() {
-  test('the app is called Thuraya, and its title is Thuraya Digital', () {
+  test('the app is called Thuraya, and the title is the name alone', () {
     expect(SkyStrings.brandName, 'Thuraya');
-    expect(SkyStrings.appTitle, 'Thuraya Digital');
+    expect(SkyStrings.appTitle, 'Thuraya');
   });
 
   test('the delivered icon source is kept untouched', () {

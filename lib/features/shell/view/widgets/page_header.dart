@@ -29,12 +29,15 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                // The title is the one place the app leaves the site's
+                // hand-written heading: the name alone, set in the body
+                // family at its boldest weight.
                 Text(
                   SkyStrings.appTitle,
-                  style: SkyTypography.hand(
+                  style: SkyTypography.sans(
                     fontSize: titleSize,
-                    height: SkyTypography.h1Height,
-                    letterSpacing: SkyTypography.h1LetterSpacing,
+                    height: 1.15,
+                    fontWeight: FontWeight.w600,
                     color: sky.ink,
                   ),
                 ),
