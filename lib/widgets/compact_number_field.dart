@@ -68,7 +68,9 @@ class _CompactNumberFieldState extends State<CompactNumberField> {
           isDense: true,
           filled: true,
           fillColor: sky.paper,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+          // `.ctl input` on the site is 26.6px tall: 12px text at 1.55 line
+          // height plus the padding below. 4 keeps the same box.
+          contentPadding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(6),
             borderSide: BorderSide(color: sky.line),
