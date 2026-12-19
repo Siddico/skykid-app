@@ -21,7 +21,7 @@ class SimulatorViewModel extends ChangeNotifier {
     this.frozenClock = false,
   }) : _simMilliseconds =
             (clockStart ?? DateTime.now()).millisecondsSinceEpoch.toDouble() {
-    _objectAltitudes = _measureAltitudes();
+    _measureSky();
     _status = SkyStrings.statusConnect;
   }
 
@@ -65,8 +65,12 @@ class SimulatorViewModel extends ChangeNotifier {
   List<int> _showcaseQueue = const <int>[];
   double _showcasePause = 0;
   late List<double> _objectAltitudes;
+  late List<double> _objectAzimuths;
 
   List<double> get objectAltitudes => _objectAltitudes;
+
+  /// Where each object sits right now, clockwise from true north, in degrees.
+  List<double> get objectAzimuths => _objectAzimuths;
   int get selectedIndex => _selectedIndex;
   SkyObject get selectedObject => objects[_selectedIndex];
   bool get connected => _connected;
@@ -147,7 +151,7 @@ class SimulatorViewModel extends ChangeNotifier {
     _secondsSinceListRefresh += dt;
     if (_secondsSinceListRefresh > _listRefreshSeconds) {
       _secondsSinceListRefresh = 0;
-      _objectAltitudes = _measureAltitudes();
+      _measureSky();
       if (_target == null) {
         _refreshStatus();
       }
@@ -192,14 +196,14 @@ class SimulatorViewModel extends ChangeNotifier {
   void setLatitude(double value) {
     _latitude = value;
     _refreshStatus();
-    _objectAltitudes = _measureAltitudes();
+    _measureSky();
     notifyListeners();
   }
 
   void setLongitude(double value) {
     _longitude = value;
     _refreshStatus();
-    _objectAltitudes = _measureAltitudes();
+    _measureSky();
     notifyListeners();
   }
 
@@ -290,7 +294,7 @@ class SimulatorViewModel extends ChangeNotifier {
       case LocationFix(:final GeoPoint point):
         _latitude = point.latitude;
         _longitude = point.longitude;
-        _objectAltitudes = _measureAltitudes();
+        _measureSky();
         _refreshStatus();
         notifyListeners();
         return null;
@@ -317,18 +321,23 @@ class SimulatorViewModel extends ChangeNotifier {
     _statusOk = ok;
   }
 
-  List<double> _measureAltitudes() {
+  /// One pass over the catalog fills both the altitude and the azimuth lists.
+  void _measureSky() {
     final double jd = _julianDay;
-    return objects
-        .map(
-          (SkyObject object) => Astronomy.altAz(
-            object: object,
-            jd: jd,
-            latitude: _latitude,
-            longitude: _longitude,
-          ).alt,
-        )
-        .toList(growable: false);
+    final List<double> altitudes = <double>[];
+    final List<double> azimuths = <double>[];
+    for (final SkyObject object in objects) {
+      final AltAz position = Astronomy.altAz(
+        object: object,
+        jd: jd,
+        latitude: _latitude,
+        longitude: _longitude,
+      );
+      altitudes.add(position.alt);
+      azimuths.add(position.az);
+    }
+    _objectAltitudes = List<double>.unmodifiable(altitudes);
+    _objectAzimuths = List<double>.unmodifiable(azimuths);
   }
 
   static double _approach(double delta, double step) {

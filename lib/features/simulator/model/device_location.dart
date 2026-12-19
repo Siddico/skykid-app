@@ -110,6 +110,13 @@ abstract final class DeviceLocation {
     }
   }
 
+  /// The last position the device recorded, if any. Never asks for a fix and
+  /// never touches permissions, so it is safe to call on first paint.
+  static Future<GeoPoint?> lastKnown() async {
+    final Position? position = await _lastKnownPosition();
+    return position == null ? null : _point(position);
+  }
+
   static Future<Position?> _lastKnownPosition() async {
     try {
       return await Geolocator.getLastKnownPosition();

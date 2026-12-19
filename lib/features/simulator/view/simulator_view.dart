@@ -9,8 +9,10 @@ import '../../../core/theme/sky_typography.dart';
 import '../../../widgets/object_chip.dart';
 import '../../../widgets/page_scroll_view.dart';
 import '../model/device_location.dart';
+import '../model/sensor_pointing.dart';
 import '../viewmodel/simulator_viewmodel.dart';
 import 'widgets/location_dialog.dart';
+import 'widgets/pointing_card.dart';
 import 'widgets/sim_controls.dart';
 import 'widgets/stage_view.dart';
 
@@ -26,12 +28,17 @@ class SimulatorView extends StatefulWidget {
 class _SimulatorViewState extends State<SimulatorView>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  late final SensorPointing _sensors;
   Duration _previous = Duration.zero;
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick)..start();
+    // The phone's own compass. It runs next to the simulator, never instead of
+    // it: a phone without these sensors just shows one muted line.
+    _sensors = SensorPointing(locationFallback: DeviceLocation.lastKnown)
+      ..start();
   }
 
   void _onTick(Duration elapsed) {
@@ -46,6 +53,7 @@ class _SimulatorViewState extends State<SimulatorView>
 
   @override
   void dispose() {
+    _sensors.dispose();
     _ticker.dispose();
     super.dispose();
   }
@@ -87,6 +95,8 @@ class _SimulatorViewState extends State<SimulatorView>
   @override
   Widget build(BuildContext context) {
     final SimulatorViewModel viewModel = context.watch<SimulatorViewModel>();
+    // The declination follows the position the simulator is using.
+    _sensors.setLocation(viewModel.latitude, viewModel.longitude);
     final SkyColors sky = context.sky;
 
     return PageScrollView(
@@ -171,6 +181,17 @@ class _SimulatorViewState extends State<SimulatorView>
                           viewModel.statusOk ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
+                ),
+                PointingCard(
+                  sensors: _sensors,
+                  targets: <PointingTarget>[
+                    for (int i = 0; i < viewModel.objects.length; i++)
+                      PointingTarget(
+                        name: viewModel.objects[i].name,
+                        altitude: viewModel.objectAltitudes[i],
+                        azimuth: viewModel.objectAzimuths[i],
+                      ),
+                  ],
                 ),
                 Center(
                   child: ConstrainedBox(

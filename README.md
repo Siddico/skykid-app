@@ -54,6 +54,14 @@ brightness, no saturation, no crop.
   only change is an entrance that draws it in and settles the tube, ending on
   the exact resting pose so pointing behaviour and readouts are untouched.
 
+* **Phone compass.** A card under the status line reads the phone's own
+  accelerometer and magnetometer: where the phone is aimed (azimuth from true
+  north and altitude) and the closest catalog object, within 5°. The azimuth is
+  corrected to true north with the WMM 2025 declination for the simulator's
+  coordinates, or for the last known device position while the coordinates are
+  still the 45/0 default. A phone without these sensors says so in one line and
+  the simulator is untouched.
+
 Proof images live in `docs/brand/`.
 
 ## Project structure
@@ -76,7 +84,8 @@ lib/
 ├── features/
 │   ├── shell/                    # the page frame: header + simulator
 │   └── simulator/
-│       ├── model/                # astronomy.dart (pure maths), device_location.dart
+│       ├── model/                # pure maths: astronomy, pointing, WMM declination,
+│       │                         # plus device_location and sensor_pointing (plugins)
 │       ├── viewmodel/            # SimulatorViewModel (all simulator state)
 │       └── view/                 # SimulatorView, StageView, SimControls
 └── widgets/                      # shared, reusable widgets

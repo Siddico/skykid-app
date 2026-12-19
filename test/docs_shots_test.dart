@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skykid_app/app.dart';
 import 'package:skykid_app/data/models/skykid_content.dart';
 import 'package:skykid_app/data/repositories/skykid_repository.dart';
+import 'package:skykid_app/features/simulator/model/sensor_pointing.dart';
 
 /// Regenerates the README screenshots and the hero frames in `docs/`.
 /// Run with `flutter test test/docs_shots_test.dart`; tagged `golden` so CI
@@ -99,6 +100,24 @@ void main() {
     }
     await _settleImages(tester);
   }
+
+  // The screenshots show the sensor card filled in: a fixed reading stands in
+  // for the phone, since the test runner has no accelerometer.
+  setUp(() {
+    SensorPointing.debugAccelerometer =
+        Stream<List<double>>.fromIterable(<List<double>>[
+      <double>[0, 9.81, 0],
+    ]);
+    SensorPointing.debugMagnetometer =
+        Stream<List<double>>.fromIterable(<List<double>>[
+      <double>[0, -10, -45],
+    ]);
+  });
+
+  tearDown(() {
+    SensorPointing.debugAccelerometer = null;
+    SensorPointing.debugMagnetometer = null;
+  });
 
   testWidgets('README screenshots', (WidgetTester tester) async {
     await boot(tester, const Size(390, 844));

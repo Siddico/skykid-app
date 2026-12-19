@@ -68,6 +68,17 @@ abstract final class SkyStrings {
   static String statusHasSet(String name) =>
       '$name has set. Choose another object.';
 
+  // Sensor pointing card. The phone's own compass, under the status line.
+  static const String pointingLabel = 'Phone pointing';
+  static String pointingReadout(int azimuth, int altitude) =>
+      'Az $azimuth\u00b0 \u00b7 Alt $altitude\u00b0';
+  static String pointingClosest(String name, int separation) =>
+      'Closest: $name \u00b7 $separation\u00b0 away';
+  static const String pointingNoObject = 'No object within 5\u00b0 of the aim.';
+  static const String sensorsWaiting = 'Reading the phone sensors\u2026';
+  static const String sensorsUnavailable =
+      'Sensors not available on this device.';
+
   // Location. The card that answers a failed attempt: a short title, one line
   // of explanation, and the one action that moves the user forward.
   static const String locationDeniedForeverTitle = 'Location permission is off';
